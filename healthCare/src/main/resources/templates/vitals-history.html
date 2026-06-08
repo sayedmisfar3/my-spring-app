@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IJDES System | Patient Longitudinal History</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght=400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --ijdes-navy-dark: #0c1a24;
+            --ijdes-navy-hover: #152936;
+            --ijdes-orange: #ff7a32;
+            --ijdes-bg: #f3f7f9;
+            --sidebar-width: 260px;
+            --card-shadow: 0 4px 20px rgba(120, 140, 160, 0.06);
+        }
+        body { background-color: var(--ijdes-bg); font-family: 'Plus Jakarta Sans', sans-serif; color: #2c3a47; overflow: hidden; height: 100vh; }
+        .app-wrapper { display: flex; height: 100vh; width: 100vw; overflow: hidden; }
+        
+        .app-sidebar { 
+            width: var(--sidebar-width); 
+            background-color: var(--ijdes-navy-dark); 
+            color: #ffffff; 
+            flex-shrink: 0; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: space-between; 
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            z-index: 1020;
+            border-right: 1px solid rgba(255,255,255,0.05);
+        }
+        .sidebar-brand-section { padding: 24px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid rgba(255,255,255,0.04); }
+        .brand-logo-text { font-weight: 800; font-size: 1.15rem; color: #ffffff; text-transform: uppercase; letter-spacing: 0.5px; }
+        .brand-logo-text span { color: var(--ijdes-orange); }
+        .sidebar-menu-heading { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 1.2px; color: #435b6c; padding: 24px 24px 8px 24px; font-weight: 700; }
+        .sidebar-nav-link { display: flex; align-items: center; padding: 12px 24px; color: #92a7b6; text-decoration: none; font-size: 0.88rem; font-weight: 600; transition: all 0.2s ease; }
+        .sidebar-nav-link:hover { background-color: var(--ijdes-navy-hover); color: #ffffff; }
+        .sidebar-nav-link.active { background-color: #112533; color: #ffffff; border-left: 4px solid var(--ijdes-orange); padding-left: 20px; }
+        .sidebar-nav-link i { width: 20px; margin-right: 10px; font-size: 0.95rem; opacity: 0.8; }
+        
+        .logout-btn { background: transparent; border: none; color: #ff6b6b; font-size: 0.85rem; font-weight: 600; display: flex; align-items: center; gap: 8px; width: 100%; padding: 20px 24px; border-top: 1px solid rgba(255,255,255,0.04); text-decoration: none; transition: all 0.2s; }
+        .logout-btn:hover { background: rgba(255, 107, 107, 0.06); color: #ff6b6b; }
+
+        .main-content-workspace { flex-grow: 1; padding: 32px; overflow: hidden; height: 100vh; display: flex; flex-direction: column; }
+        .workspace-scroll-pane { flex-grow: 1; overflow-y: auto; height: calc(100vh - 160px); padding-right: 4px; }
+        .admin-banner-card { background: #ffffff; border-radius: 16px; padding: 24px 32px; box-shadow: var(--card-shadow); margin-bottom: 24px; border: 1px solid rgba(220, 228, 235, 0.6); flex-shrink: 0; }
+        .banner-icon-box { width: 44px; height: 44px; background-color: #f0f5f9; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #2a75a9; font-size: 1.1rem; }
+        
+        .btn-back-desk { background-color: var(--ijdes-navy-dark); color: #ffffff; font-weight: 600; font-size: 0.85rem; padding: 10px 18px; border-radius: 10px; border: none; text-decoration: none; transition: background 0.2s; }
+        .btn-back-desk:hover { background-color: var(--ijdes-navy-hover); color: #ffffff; }
+
+        .longitudinal-container-card { background: #ffffff; border-radius: 18px; box-shadow: var(--card-shadow); border: 1px solid rgba(220, 228, 235, 0.7); overflow: hidden; }
+        .longitudinal-card-header { padding: 20px 32px; border-bottom: 1px solid #edf2f6; display: flex; justify-content: space-between; align-items: center; }
+        
+        .custom-table th { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.8px; color: #728494; font-weight: 700; padding: 16px 24px; background-color: #fafbfc; border-bottom: 1px solid #edf2f6; position: sticky; top: 0; z-index: 10; }
+        .custom-table td { padding: 24px; color: #384c5c; font-size: 0.88rem; border-bottom: 1px solid #edf2f6; vertical-align: top; }
+
+        .metric-pill { display: inline-flex; flex-direction: column; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 6px 12px; min-width: 95px; text-align: center; }
+        .metric-value { font-weight: 700; color: #1e293b; font-size: 0.95rem; }
+        .metric-unit { font-size: 0.65rem; color: #94a3b8; text-transform: uppercase; font-weight: 600; margin-top: 2px; }
+        
+        .chief-complaint-box { background-color: #f8fafc; border-left: 3px solid var(--ijdes-orange); padding: 12px 16px; border-radius: 0 8px 8px 0; font-size: 0.82rem; color: #475569; }
+    </style>
+</head>
+<body>
+    <div class="app-wrapper">
+        <aside class="app-sidebar">
+            <div class="d-flex flex-column w-100">
+                <div class="sidebar-brand-section">
+                    <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ff7a32' width='24' height='24'><path d='M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z'/></svg>" alt="logo">
+                    <div class="brand-logo-text">IJDES CLINICAL SYSTEM</div>
+                </div>
+                <div class="sidebar-menu-heading">Clinical Operations</div>
+                <a th:href="@{/provider/desk}" class="sidebar-nav-link active"><i class="fas fa-user-md"></i> Provider Desk Matrix</a>
+            </div>
+            <form th:action="@{/logout}" method="post" class="m-0 w-100">
+                <button type="submit" class="logout-btn"><i class="fas fa-power-off"></i> Logout</button>
+            </form>
+        </aside>
+
+        <main class="main-content-workspace">
+            <div class="admin-banner-card d-flex flex-wrap justify-content-between align-items-center gap-4">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="banner-icon-box shadow-sm"><i class="fa-solid fa-clock-rotate-left text-primary"></i></div>
+                    <div>
+                        <h4 class="fw-bold m-0" style="color: #1a2833; font-size: 1.35rem;">Patient Longitudinal History</h4>
+                        <p class="text-muted m-0 mt-1" style="font-size: 0.82rem;">Tracking all historical biometric parameters for Patient Tracker ID: <span class="fw-bold text-dark font-monospace" th:text="${patientId}">7</span></p>
+                    </div>
+                </div>
+                <div>
+                    <a th:href="${isProvider != null && isProvider} ? @{/provider/desk} : @{/nurse/desk}" class="btn-back-desk">
+                        <i class="fa-solid fa-arrow-left me-2"></i>Return to Desk
+                    </a>
+                </div>
+            </div>
+
+            <div class="workspace-scroll-pane">
+                <div class="longitudinal-container-card">
+                    <div class="longitudinal-card-header">
+                        <span class="fw-bold text-secondary text-uppercase tracking-wider" style="font-size: 0.8rem;">
+                            <i class="fa-solid fa-chart-line me-2" style="color: var(--ijdes-orange);"></i>Historical Vital Logs Matrix
+                        </span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-top m-0 custom-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 240px;">Encounter Log Context</th>
+                                    <th>Recorded Biometric Metrics Dashboard Grid</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="history : ${vitalsHistory}">
+                                    <td>
+                                        <div class="font-monospace small fw-bold text-secondary mb-1">
+                                            <i class="fa-solid fa-hashtag me-1" style="color: var(--ijdes-orange);"></i>Vitals ID: 
+                                            <span th:text="${history?.vitalsId ?: 'N/A'}">12</span>
+                                        </div>
+                                        <div class="font-monospace small text-muted mb-2">
+                                            <i class="fa-solid fa-user-md me-1"></i>Prov ID: <span th:text="${history?.providerId ?: 'N/A'}">1</span>
+                                        </div>
+                                        <div class="small fw-bold text-dark mt-3" style="font-size: 0.78rem;">
+                                            <i class="fa-regular fa-clock me-1" style="color: var(--ijdes-orange);"></i>
+                                            <span th:text="${history?.recordedAt != null ? #temporals.format(history.recordedAt, 'yyyy-MM-dd HH:mm') : 'Prior Log'}">2026-05-20 09:37</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex flex-wrap gap-2 mb-3">
+                                            <div class="metric-pill">
+                                                <span class="metric-value font-monospace" th:text="${history?.systolicBP ?: '0'} + '/' + ${history?.diastolicBP ?: '0'}">120/80</span>
+                                                <span class="metric-unit">BP</span>
+                                            </div>
+                                            <div class="metric-pill">
+                                                <span class="metric-value font-monospace text-danger" th:text="${history?.heartRate ?: '0'}">72</span>
+                                                <span class="metric-unit">Pulse</span>
+                                            </div>
+                                            <div class="metric-pill">
+                                                <span class="metric-value font-monospace text-primary" th:text="${history?.temperature != null ? history.temperature + '°C' : 'N/A'}">35.9°C</span>
+                                                <span class="metric-unit">Temp</span>
+                                            </div>
+                                            <div class="metric-pill">
+                                                <span class="metric-value font-monospace text-success" th:text="${history?.spo2 != null ? history.spo2 + '%' : 'N/A'}">98%</span>
+                                                <span class="metric-unit">SpO2</span>
+                                            </div>
+                                            <div class="metric-pill">
+                                                <span class="metric-value font-monospace" th:text="${history?.weight != null ? history.weight + 'kg' : 'N/A'}">68.2kg</span>
+                                                <span class="metric-unit">Weight</span>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="chief-complaint-box">
+                                            <strong class="font-monospace text-uppercase d-block mb-1" style="font-size: 0.7rem; color: var(--ijdes-orange); font-weight: 700;">Complaint:</strong>
+                                            <span th:text="${history?.chiefComplaint ?: 'No recorded complaint symptoms.'}">body pain</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(vitalsHistory)}">
+                                    <td colspan="2" class="text-center py-5 text-muted font-monospace small">
+                                        <i class="fa-solid fa-folder-open d-block fs-4 mb-2 text-secondary opacity-50"></i>
+                                        No historic baseline clinical records exist in log tracking matrices for this target patient profile.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IJDES PATIENT REGISTER PORTAL | Intake Admission</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --ijdes-navy-dark: #0c1a24;
+            --ijdes-navy-hover: #152936;
+            --ijdes-orange: #ff7a32;
+            --ijdes-bg: #f3f7f9;
+            --sidebar-width: 260px;
+            --card-shadow: 0 4px 20px rgba(120, 140, 160, 0.08);
+        }
+        body { background-color: var(--ijdes-bg); font-family: 'Plus Jakarta Sans', sans-serif; color: #2c3a47; overflow: hidden; height: 100vh; }
+        .app-wrapper { display: flex; height: 100vh; width: 100vw; overflow: hidden; }
+        
+        /* Static Left Sidebar Architecture */
+        .app-sidebar { 
+            width: var(--sidebar-width); 
+            background-color: var(--ijdes-navy-dark); 
+            color: #ffffff; 
+            flex-shrink: 0; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: space-between; 
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            z-index: 1020;
+        }
+        .sidebar-brand-section { padding: 24px; display: flex; align-items: center; gap: 10px; }
+        .brand-logo-text { font-weight: 800; font-size: 1.15rem; color: #ffffff; text-transform: uppercase; }
+        .brand-logo-text span { color: var(--ijdes-orange); }
+        .sidebar-menu-heading { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 1.2px; color: #435b6c; padding: 24px 24px 8px 24px; font-weight: 700; }
+        .sidebar-nav-link { display: flex; align-items: center; padding: 12px 24px; color: #92a7b6; text-decoration: none; font-size: 0.88rem; font-weight: 600; }
+        .sidebar-nav-link.active { background-color: #112533; color: #ffffff; border-left: 4px solid var(--ijdes-orange); padding-left: 20px; }
+        
+        /* Main Workspace Scroll Frame */
+        .main-content-workspace { 
+            flex-grow: 1; 
+            padding: 32px; 
+            display: flex; 
+            justify-content: center; 
+            overflow-y: auto;
+            overflow-x: auto;
+            height: 100vh;
+        }
+        .form-panel-container { width: 100%; max-width: 800px; background: #ffffff; border-radius: 20px; box-shadow: var(--card-shadow); padding: 40px; border: 1px solid rgba(220, 228, 235, 0.7); }
+        
+        .panel-icon-box { width: 44px; height: 44px; background-color: #eaf2f8; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #2a75a9; font-size: 1.2rem; }
+        
+        .form-label { font-size: 0.82rem; font-weight: 700; color: #1a2833; margin-bottom: 8px; }
+        .form-control, .form-select { border-radius: 8px; border: 1px solid #dbe3e9; padding: 12px 16px; font-size: 0.92rem; font-weight: 500; color: #1a2833; background-color: #fcfdfe; }
+        .form-control:focus, .form-select:focus { border-color: #2a75a9; box-shadow: none; background-color: #ffffff; }
+        
+        .btn-provision { background-color: #0c4a60; color: white; font-weight: 700; padding: 12px 32px; border-radius: 8px; border: none; font-size: 0.9rem; }
+        .btn-provision:hover { background-color: #08333f; color: white; }
+        .btn-panel-cancel { background-color: transparent; border: 1px solid #dbe3e9; color: #496276; font-weight: 600; padding: 12px 32px; border-radius: 8px; font-size: 0.9rem; text-decoration: none; }
+        .btn-panel-cancel:hover { background-color: #f8fafc; }
+        .logout-btn { background: transparent; border: none; color: #ff6b6b; font-size: 0.85rem; font-weight: 600; display: flex; align-items: center; gap: 8px; width: 100%; padding: 20px 24px; border-top: 1px solid rgba(255,255,255,0.04); text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="app-wrapper">
+        <aside class="app-sidebar">
+            <div class="d-flex flex-column w-100">
+                <div class="sidebar-brand-section">
+                    <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ff7a32' width='24' height='24'><path d='M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z'/></svg>">
+                    <div class="brand-logo-text">IJDES PATIENT REGISTER PORTAL</div>
+                </div>
+                <div class="sidebar-menu-heading">Clinical Operations</div>
+                <a th:href="@{/patientsui/list}" class="sidebar-nav-link active"><i class="fas fa-users"></i>      Patient Roster</a>
+            </div>
+            <form th:action="@{/logout}" method="post" class="m-0"><button type="submit" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</button></form>
+        </aside>
+
+        <main class="main-content-workspace">
+            <div class="form-panel-container align-self-start">
+                <div class="d-flex align-items-center gap-3 mb-4 pb-2">
+                    <div class="panel-icon-box"><i class="fas fa-user-plus"></i></div>
+                    <div>
+                        <h4 class="fw-bold m-0" style="color: #0c1a24; font-size: 1.35rem;">Create Patient Registry File</h4>
+                        <p class="text-muted m-0" style="font-size: 0.82rem;">Assign secure operational credentials and module mapping scopes.</p>
+                    </div>
+                </div>
+
+                <form th:action="@{/patientsui/register}" th:object="${patient}" method="post">
+                    <div th:if="${#fields.hasAnyErrors()}" class="alert alert-danger">
+                        <ul>
+                            <li th:each="err : ${#fields.errors()}" th:text="${err}"></li>
+                        </ul>
+                    </div>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label">First Name <span class="text-danger">*</span></label>
+                            <input type="text" th:field="*{firstName}" class="form-control" placeholder="e.g. Sarah" required>
+                            <div th:if="${#fields.hasErrors('firstName')}" class="text-danger" th:errors="*{firstName}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Last Name <span class="text-danger">*</span></label>
+                            <input type="text" th:field="*{lastName}" class="form-control" placeholder="e.g. Jenkins" required>
+                            <div th:if="${#fields.hasErrors('lastName')}" class="text-danger" th:errors="*{lastName}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Medical Record Number (MRN) <span class="text-danger">*</span></label>
+                            <input type="text" th:field="*{medicalRecordNumber}" class="form-control" id="medicalRecordNumber" placeholder="MRN-77321" required readonly>
+                            <div th:if="${#fields.hasErrors('medicalRecordNumber')}" class="text-danger" th:errors="*{medicalRecordNumber}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Birthdate <span class="text-danger">*</span></label>
+                            <input type="date" th:field="*{dateOfBirth}" class="form-control" required>
+                            <div th:if="${#fields.hasErrors('dateOfBirth')}" class="text-danger" th:errors="*{dateOfBirth}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Gender Selection <span class="text-danger">*</span></label>
+                            <select th:field="*{gender}" class="form-select" required>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                            <div th:if="${#fields.hasErrors('gender')}" class="text-danger" th:errors="*{gender}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Contact Telemetry (Phone) <span class="text-danger">*</span></label>
+                            <input type="text" th:field="*{phone}" class="form-control" placeholder="Primary phone line context" pattern="^\\d{10}$" title="Phone number must be exactly 10 digits" required>
+                            <div th:if="${#fields.hasErrors('phone')}" class="text-danger" th:errors="*{phone}"></div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Email Address Route <span class="text-danger">*</span></label>
+                            <input type="email" th:field="*{email}" class="form-control" placeholder="sjenkins@clinic.com">
+                            <div th:if="${#fields.hasErrors('email')}" class="text-danger" th:errors="*{email}"></div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Physical Residential Address Mapping <span class="text-danger">*</span></label>
+                            <textarea th:field="*{address}" rows="2" class="form-control" placeholder="Street layout details..."></textarea>
+                            <div th:if="${#fields.hasErrors('address')}" class="text-danger" th:errors="*{address}"></div>
+                        </div>
+                    </div>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label">Insured</label>
+                            <select th:field="*{insured}" class="form-select" id="insuredSelect" required>
+                                <option value="No">No</option>
+                                <option value="Yes">Yes</option>
+                            </select>
+                        </div>
+                         <div class="col-md-6" id="insuranceCarrierDiv" style="display:none;">
+                             <label class="form-label">Insurance Payor Carrier</label>
+                             <select th:field="*{primaryInsuranceId}" class="form-select" id="insuranceCarrierSelect">
+                                 <option value="">-- Select Insurance --</option>
+                                 <option th:each="ins : ${insuranceList}" th:value="${ins.insuranceId}" th:text="${ins.insurerName}"></option>
+                             </select>
+                         </div>
+                         <div class="col-md-6" id="insuranceAmountDiv" style="display:none;">
+                             <label class="form-label">Coverage Amount</label>
+                             <input type="number" th:field="*{insuranceAmount}" class="form-control" id="insuranceAmountInput" readonly>
+                         </div>
+                    </div>
+                    
+                     <!-- Removed duplicate insurance fields -->
+                    <div class="d-flex gap-3 justify-content-end pt-3 border-top">
+                        <button type="submit" class="btn btn-provision">Provision Account Profile</button>
+                        <a th:href="@{/patientsui/list}" class="btn btn-content-cancel btn-panel-cancel">Cancel</a>
+                    </div>
+                </form>
+                                        <script>
+                                            // Show/hide insurance fields based on insured selection
+                                            document.addEventListener('DOMContentLoaded', function() {
+                                                var insuredSelect = document.getElementById('insuredSelect');
+                                                var insuranceCarrierDiv = document.getElementById('insuranceCarrierDiv');
+                                                var insuranceAmountDiv = document.getElementById('insuranceAmountDiv');
+                                                var insuranceCarrierSelect = document.getElementById('insuranceCarrierSelect');
+                                                var insuranceAmountInput = document.getElementById('insuranceAmountInput');
+
+                                                function toggleInsuranceFields() {
+                                                    if (insuredSelect.value === 'Yes') {
+                                                        insuranceCarrierDiv.style.display = '';
+                                                        insuranceAmountDiv.style.display = '';
+                                                    } else {
+                                                        insuranceCarrierDiv.style.display = 'none';
+                                                        insuranceAmountDiv.style.display = 'none';
+                                                        insuranceCarrierSelect.value = '';
+                                                        insuranceAmountInput.value = '';
+                                                    }
+                                                }
+                                                insuredSelect.addEventListener('change', toggleInsuranceFields);
+                                                toggleInsuranceFields();
+
+                                                // Fetch coverage amount when insurance is selected
+                                                insuranceCarrierSelect.addEventListener('change', function() {
+                                                    var insuranceId = insuranceCarrierSelect.value;
+                                                    if (insuranceId) {
+                                                        fetch('/insurance/coverage/' + insuranceId)
+                                                            .then(response => response.json())
+                                                            .then(data => {
+                                                                insuranceAmountInput.value = data.coverageAmount;
+                                                            });
+                                                    } else {
+                                                        insuranceAmountInput.value = '';
+                                                    }
+                                                });
+                                            });
+
+                                            // Auto-fill MRN field on form load
+    document.addEventListener('DOMContentLoaded', function() {
+        fetch('/patientsui/next-mrn')
+            .then(response => response.text())
+            .then(mrn => {
+                document.getElementById('medicalRecordNumber').value = mrn;
+            });
+    });
+                                        </script>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

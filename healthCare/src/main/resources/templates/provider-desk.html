@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IJDES Workspace | Physician Command Desk</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght=400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --hospital-dark: #0a252c;
+            --hospital-primary: #0f4c5c;
+            --hospital-accent: #e36414;
+            --hospital-light-bg: #f4f9f9;
+        }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--hospital-light-bg);
+            color: #334155;
+        }
+        .header-panel {
+            background: linear-gradient(135deg, var(--hospital-dark) 0%, #113842 100%);
+            color: white;
+            padding: 30px;
+            border-bottom: 4px solid var(--hospital-accent);
+        }
+        .scope-badge {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+        .nav-tabs-custom {
+            border-bottom: 2px solid #e2e8f0;
+            gap: 10px;
+        }
+        .nav-tabs-custom .nav-link {
+            border: none;
+            color: #64748b;
+            font-weight: 700;
+            padding: 12px 24px;
+            border-radius: 8px 8px 0 0;
+            position: relative;
+            transition: all 0.2s;
+        }
+        .nav-tabs-custom .nav-link:hover {
+            color: var(--hospital-primary);
+            background: rgba(15, 76, 92, 0.04);
+        }
+        .nav-tabs-custom .nav-link.active {
+            color: var(--hospital-primary);
+            background: #ffffff;
+        }
+        .nav-tabs-custom .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background-color: var(--hospital-primary);
+        }
+        .table-card {
+            background: #ffffff;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02);
+            overflow: hidden;
+        }
+        .btn-action {
+            font-weight: 700;
+            font-size: 0.85rem;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+        .btn-encounter {
+            background-color: var(--hospital-accent);
+            color: white;
+        }
+        .btn-encounter:hover {
+            background-color: #c8530f;
+            color: white;
+        }
+        .status-pill {
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 5px 12px;
+            border-radius: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header-panel shadow-sm">
+        <div class="container-fluid d-flex justify-content-between align-items-center">
+            <div>
+                <span class="badge bg-warning text-dark scope-badge mb-2">Secure Clinician Node</span>
+                <h1 class="h3 fw-extrabold m-0">
+                    <i class="fa-solid fa-user-md me-2 text-info"></i> 
+                    Welcome, Dr. <span th:text="${providerName}">Practitioner</span>
+                </h1>
+                <p class="m-0 text-white-50 small mt-1">
+                    Isolating Patient Care Records strictly for your assigned identity mapping: 
+                    <span class="badge bg-secondary font-monospace">PROVIDER RUNTIME #<span th:text="${providerId}">0</span></span>
+                </p>
+            </div>
+            <div>
+                <a href="/logout" class="btn btn-outline-light btn-sm fw-bold px-3 py-2 rounded-3">
+                    <i class="fa-solid fa-right-from-bracket me-2"></i>Logout
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-fluid py-5 px-4">
+        
+        <div th:if="${param.success}" class="alert alert-success alert-dismissible fade show border-0 shadow-sm mb-4 rounded-3" role="alert" style="background-color: #ecfdf5; color: #065f46; font-weight: 600;">
+            <i class="fa-solid fa-circle-check me-2"></i>
+            <span th:if="${param.success[0] == 'prescription_saved'}">Medical prescription recorded and issued to the pharmacy database cluster successfully.</span>
+            <span th:if="${param.success[0] == 'encounter_committed'}">Clinical case narrative and EMR notes have been saved down safely.</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        
+        <div th:if="${param.error}" class="alert alert-danger alert-dismissible fade show border-0 shadow-sm mb-4 rounded-3" role="alert" style="background-color: #fef2f2; color: #991b1b; font-weight: 600;">
+            <i class="fa-solid fa-circle-exclamation me-2"></i>
+            <span th:if="${param.error[0] == 'prescription_save_failed'}">Database Error: Could not parse pharmacological parameters. Order canceled.</span>
+            <span th:if="${param.error[0] == 'encounter_save_failed'}">Runtime Exception: Failed to finalize core encounter record parameters.</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <ul class="nav nav-tabs nav-tabs-custom">
+                <li class="nav-item">
+                    <a th:href="@{/provider/desk(scope='today')}" 
+                       th:classappend="${currentScope == 'today'} ? 'active' : ''" class="nav-link">
+                        <i class="fa-solid fa-calendar-day me-2"></i>Today's Intakes
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a th:href="@{/provider/desk(scope='past')}" 
+                       th:classappend="${currentScope == 'past'} ? 'active' : ''" class="nav-link">
+                        <i class="fa-solid fa-clock-rotate-left me-2"></i>Historical Archives (Past)
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a th:href="@{/provider/desk(scope='future')}" 
+                       th:classappend="${currentScope == 'future'} ? 'active' : ''" class="nav-link">
+                        <i class="fa-solid fa-calendar-days me-2"></i>Upcoming Reservations (Future)
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="table-card">
+            <div class="p-3 bg-light border-bottom d-flex justify-content-between align-items-center">
+                <h5 class="m-0 fw-bold text-secondary text-uppercase tracking-wider" style="font-size: 0.85rem;">
+                    Active Queue Records Matched (<span th:text="${appointments != null ? appointments.size() : 0}">0</span> records)
+                </h5>
+            </div>
+            
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light text-uppercase font-monospace" style="font-size: 0.75rem;">
+                        <tr>
+                            <th class="ps-4">Appointment ID</th>
+                            <th>Schedule Date/Time</th>
+                            <th>Target Patient Name</th>
+                            <th>Status Flag</th>
+                            <th class="text-end pe-4">Clinical Point-of-Care Handlers</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${appointments == null or appointments.empty}">
+                            <td colspan="5" class="text-center py-5 text-muted">
+                                <i class="fa-solid fa-folder-open fa-2xl mb-3 d-block text-black-50"></i>
+                                No cases found registered under your identity for this temporal segment scope.
+                            </td>
+                        </tr>
+                        
+                        <tr th:each="appt : ${appointments}">
+                            <td class="ps-4 fw-bold font-monospace text-primary">
+                                #<span th:text="${appt.appointmentId}">1001</span>
+                            </td>
+                            <td>
+                                <div class="fw-bold text-dark" th:text="${#temporals.format(appt.appointmentDateTime, 'dd MMM yyyy - hh:mm a')}">Date Time</div>
+                            </td>
+                            <td>
+                                <div class="fw-bold text-dark">
+                                    <i class="fa-solid fa-user-injured me-2 text-secondary small"></i>
+                                    <span th:text="${appt.patientName}">John Doe</span>
+                                </div>
+                                <small class="text-muted block">System ID: #<span th:text="${appt.patientId}">0</span></small>
+                            </td>
+                            <td>
+                                <span class="status-pill text-uppercase" 
+                                      th:classappend="${appt.status == 'COMPLETED'} ? 'bg-success text-white' : 'bg-warning text-dark'"
+                                      th:text="${appt.status}">PENDING</span>
+                            </td>
+                            <td class="text-end pe-4">
+                                <div class="d-flex justify-content-end align-items-center gap-2">
+                                    <a th:href="@{/provider/patient/vitals(patientId=${appt.patientId})}" 
+                                       class="btn btn-action btn-outline-info shadow-sm btn-sm fw-bold">
+                                        <i class="fa-solid fa-heart-pulse me-1"></i> Vitals Profile
+                                    </a>
+
+                                    <div th:if="${appt.status == 'COMPLETED'}" class="d-inline-block">
+                                        <span class="badge bg-success-subtle text-success border border-success border-opacity-25 py-2 px-3 rounded-3 small fw-bold">
+                                            <i class="fa-solid fa-circle-check text-success me-1"></i> EMR Saved
+                                        </span>
+                                    </div>
+                                    <a th:if="${appt.status == 'COMPLETED'} and ${appt.encounterId != null}" 
+                                       th:href="@{/provider/encounter/view(encounterId=${appt.encounterId})}"
+                                       class="btn btn-outline-success shadow-sm btn-sm rounded-circle d-inline-flex align-items-center justify-content-center" style="width:32px;height:32px;" title="View EMR">
+                                        <i class="fa-solid fa-eye"></i>
+                                    </a>
+                                    <div th:if="${appt.status != 'COMPLETED' and appt.status != 'CANCELLED'}" class="d-inline-block">
+                                        <a th:href="@{/provider/encounter/form(appointmentId=${appt.appointmentId}, patientId=${appt.patientId})}" 
+                                           class="btn btn-action btn-encounter shadow-sm btn-sm">
+                                            <i class="fa-solid fa-stethoscope me-1"></i> Process Case Note
+                                        </a>
+                                    </div>
+
+                                     <a th:if="${appt.status == 'COMPLETED'} and ${appt.encounterId != null}" 
+                                        th:href="@{/provider/prescription/form(appointmentId=${appt.appointmentId}, patientId=${appt.patientId}, providerId=${providerId}, encounterId=${appt.encounterId})}"
+                                        class="btn btn-action btn-outline-primary shadow-sm btn-sm fw-bold">
+                                         <i class="fa-solid fa-prescription-bottle-medical me-1"></i> Create Prescription
+                                     </a>
+                                     <button th:if="${appt.status != 'COMPLETED'} or ${appt.encounterId == null}" class="btn btn-action btn-outline-primary shadow-sm btn-sm fw-bold" disabled>
+                                         <i class="fa-solid fa-prescription-bottle-medical me-1"></i> Create Prescription
+                                     </button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

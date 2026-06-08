@@ -1,0 +1,162 @@
+2026-05-29 11:48:21.672 [background-preinit] INFO  org.hibernate.validator.internal.util.Version - HV000001: Hibernate Validator 8.0.1.Final
+2026-05-29 11:48:21.716 [restartedMain] INFO  com.clinic.ClinicManagementApplication - Starting ClinicManagementApplication using Java 21.0.10 with PID 27164 (C:\Users\2492207\Downloads\healthCare\healthCare\target\classes started by 2492207 in C:\Users\2492207\Downloads\healthCare\healthCare)
+2026-05-29 11:48:21.720 [restartedMain] DEBUG com.clinic.ClinicManagementApplication - Running with Spring Boot v3.2.5, Spring v6.1.6
+2026-05-29 11:48:21.722 [restartedMain] INFO  com.clinic.ClinicManagementApplication - No active profile set, falling back to 1 default profile: "default"
+2026-05-29 11:48:21.781 [restartedMain] INFO  org.springframework.boot.devtools.env.DevToolsPropertyDefaultsPostProcessor - Devtools property defaults active! Set 'spring.devtools.add-properties' to 'false' to disable
+2026-05-29 11:48:21.783 [restartedMain] INFO  org.springframework.boot.devtools.env.DevToolsPropertyDefaultsPostProcessor - For additional web related logging consider setting the 'logging.level.web' property to 'DEBUG'
+2026-05-29 11:48:22.853 [restartedMain] INFO  org.springframework.data.repository.config.RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-05-29 11:48:22.998 [restartedMain] INFO  org.springframework.data.repository.config.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 134 ms. Found 16 JPA repository interfaces.
+2026-05-29 11:48:24.402 [restartedMain] INFO  org.springframework.boot.web.embedded.tomcat.TomcatWebServer - Tomcat initialized with port 9091 (https)
+2026-05-29 11:48:24.457 [restartedMain] INFO  org.apache.coyote.http11.Http11NioProtocol - Initializing ProtocolHandler ["https-jsse-nio-9091"]
+2026-05-29 11:48:24.466 [restartedMain] INFO  org.apache.catalina.core.StandardService - Starting service [Tomcat]
+2026-05-29 11:48:24.467 [restartedMain] INFO  org.apache.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/10.1.20]
+2026-05-29 11:48:24.546 [restartedMain] INFO  org.apache.catalina.core.ContainerBase.[Tomcat].[localhost].[/] - Initializing Spring embedded WebApplicationContext
+2026-05-29 11:48:24.549 [restartedMain] INFO  org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 2762 ms
+2026-05-29 11:48:24.845 [restartedMain] INFO  org.hibernate.jpa.internal.util.LogHelper - HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-05-29 11:48:24.977 [restartedMain] INFO  org.hibernate.Version - HHH000412: Hibernate ORM core version 6.4.4.Final
+2026-05-29 11:48:25.043 [restartedMain] INFO  org.hibernate.cache.internal.RegionFactoryInitiator - HHH000026: Second-level cache disabled
+2026-05-29 11:48:25.441 [restartedMain] INFO  org.springframework.orm.jpa.persistenceunit.SpringPersistenceUnitInfo - No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-05-29 11:48:25.496 [restartedMain] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
+2026-05-29 11:48:25.869 [restartedMain] INFO  com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@c16864e
+2026-05-29 11:48:25.872 [restartedMain] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
+2026-05-29 11:48:25.963 [restartedMain] WARN  org.hibernate.orm.deprecation - HHH90000025: MySQLDialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2026-05-29 11:48:27.369 [restartedMain] INFO  org.hibernate.engine.transaction.jta.platform.internal.JtaPlatformInitiator - HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-05-29 11:48:27.474 [restartedMain] INFO  org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean - Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-05-29 11:48:28.257 [restartedMain] INFO  org.springframework.data.jpa.repository.query.QueryEnhancerFactory - Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-05-29 11:48:29.591 [restartedMain] WARN  org.springframework.boot.autoconfigure.orm.jpa.JpaBaseConfiguration$JpaWebConfiguration - spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-05-29 11:48:30.144 [restartedMain] INFO  org.springframework.security.web.DefaultSecurityFilterChain - Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@71422f92, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@18cd3a25, org.springframework.security.web.context.SecurityContextHolderFilter@2b541bf7, org.springframework.security.web.header.HeaderWriterFilter@12cd3fe2, org.springframework.web.filter.CorsFilter@51f24b08, org.springframework.security.web.authentication.logout.LogoutFilter@239eb7c0, com.clinic.config.security.JwtCookieAuthenticationFilter@75bf6f4b, org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter@1979075d, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@3600f5fd, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@675abae4, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@15e1e0d1, org.springframework.security.web.session.SessionManagementFilter@115dd94b, org.springframework.security.web.access.ExceptionTranslationFilter@662c241d, org.springframework.security.web.access.intercept.AuthorizationFilter@1ce9277f]
+2026-05-29 11:48:30.581 [restartedMain] INFO  org.springframework.boot.devtools.autoconfigure.OptionalLiveReloadServer - LiveReload server is running on port 35729
+2026-05-29 11:48:30.601 [restartedMain] INFO  org.apache.coyote.http11.Http11NioProtocol - Starting ProtocolHandler ["https-jsse-nio-9091"]
+2026-05-29 11:48:30.682 [restartedMain] INFO  org.apache.tomcat.util.net.NioEndpoint.certificate - Connector [https-jsse-nio-9091], TLS virtual host [_default_], certificate type [UNDEFINED] configured from keystore [C:\Users\2492207\.keystore] using alias [ijdes] with trust store [null]
+2026-05-29 11:48:30.710 [restartedMain] INFO  org.springframework.boot.web.embedded.tomcat.TomcatWebServer - Tomcat started on port 9091 (https) with context path ''
+2026-05-29 11:48:30.721 [restartedMain] INFO  com.clinic.ClinicManagementApplication - Started ClinicManagementApplication in 9.384 seconds (process running for 10.545)
+2026-05-29 11:48:30.729 [restartedMain] INFO  jdk.proxy4.$Proxy150 - ▶ ENTERING: UserRepository.findByUsername(..) | Args: [admin]
+2026-05-29 11:48:30.872 [restartedMain] DEBUG org.hibernate.SQL - 
+    select
+        u1_0.id,
+        u1_0.email,
+        u1_0.full_name,
+        u1_0.password,
+        u1_0.provider_id,
+        u1_0.role,
+        u1_0.username 
+    from
+        users u1_0 
+    where
+        u1_0.username=?
+2026-05-29 11:48:30.876 [restartedMain] TRACE org.hibernate.orm.jdbc.bind - binding parameter (1:VARCHAR) <- [admin]
+2026-05-29 11:48:30.896 [restartedMain] INFO  jdk.proxy4.$Proxy150 - ◀ EXITING: UserRepository.findByUsername(..) | Duration: 166ms | Return: Optional[User [id=1, username=admin, password=$2a$10$qxCgHuo85TdU7R28rX.onu5MHIJfw6UxEFaTZMHFVoRfdchRFtwRm, fullName=System Root Administrator, email=admin@clinic.com, role=ROLE_ADMIN, providerId=null]]
+2026-05-29 11:48:31.410 [https-jsse-nio-9091-exec-3] INFO  org.apache.catalina.core.ContainerBase.[Tomcat].[localhost].[/] - Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-05-29 11:48:31.411 [https-jsse-nio-9091-exec-3] INFO  org.springframework.web.servlet.DispatcherServlet - Initializing Servlet 'dispatcherServlet'
+2026-05-29 11:48:31.413 [https-jsse-nio-9091-exec-3] INFO  org.springframework.web.servlet.DispatcherServlet - Completed initialization in 2 ms
+2026-05-29 11:48:31.547 [https-jsse-nio-9091-exec-3] INFO  com.clinic.service.CustomUserDetailsService - ▶ ENTERING: CustomUserDetailsService.loadUserByUsername(..) | Args: [admin]
+2026-05-29 11:48:31.547 [https-jsse-nio-9091-exec-3] INFO  jdk.proxy4.$Proxy150 - ▶ ENTERING: UserRepository.findByUsername(..) | Args: [admin]
+2026-05-29 11:48:31.555 [https-jsse-nio-9091-exec-3] DEBUG org.hibernate.SQL - 
+    select
+        u1_0.id,
+        u1_0.email,
+        u1_0.full_name,
+        u1_0.password,
+        u1_0.provider_id,
+        u1_0.role,
+        u1_0.username 
+    from
+        users u1_0 
+    where
+        u1_0.username=?
+2026-05-29 11:48:31.557 [https-jsse-nio-9091-exec-3] TRACE org.hibernate.orm.jdbc.bind - binding parameter (1:VARCHAR) <- [admin]
+2026-05-29 11:48:31.557 [https-jsse-nio-9091-exec-3] INFO  jdk.proxy4.$Proxy150 - ◀ EXITING: UserRepository.findByUsername(..) | Duration: 10ms | Return: Optional[User [id=1, username=admin, password=$2a$10$qxCgHuo85TdU7R28rX.onu5MHIJfw6UxEFaTZMHFVoRfdchRFtwRm, fullName=System Root Administrator, email=admin@clinic.com, role=ROLE_ADMIN, providerId=null]]
+2026-05-29 11:48:31.560 [https-jsse-nio-9091-exec-3] INFO  com.clinic.service.CustomUserDetailsService - ◀ EXITING: CustomUserDetailsService.loadUserByUsername(..) | Duration: 13ms | Return: com.clinic.model.CustomUserDetails@49f29100
+2026-05-29 11:48:31.600 [https-jsse-nio-9091-exec-3] INFO  com.clinic.controller.MainController - ▶ ENTERING: MainController.showHome() | Args: []
+2026-05-29 11:48:31.601 [https-jsse-nio-9091-exec-3] INFO  com.clinic.controller.MainController - ◀ EXITING: MainController.showHome() | Duration: 0ms | Return: home
+2026-05-29 11:50:43.818 [background-preinit] INFO  org.hibernate.validator.internal.util.Version - HV000001: Hibernate Validator 8.0.1.Final
+2026-05-29 11:50:43.859 [restartedMain] INFO  com.clinic.ClinicManagementApplication - Starting ClinicManagementApplication using Java 21.0.10 with PID 23228 (C:\Users\2492207\Downloads\healthCare\healthCare\target\classes started by 2492207 in C:\Users\2492207\Downloads\healthCare\healthCare)
+2026-05-29 11:50:43.863 [restartedMain] DEBUG com.clinic.ClinicManagementApplication - Running with Spring Boot v3.2.5, Spring v6.1.6
+2026-05-29 11:50:43.864 [restartedMain] INFO  com.clinic.ClinicManagementApplication - No active profile set, falling back to 1 default profile: "default"
+2026-05-29 11:50:43.913 [restartedMain] INFO  org.springframework.boot.devtools.env.DevToolsPropertyDefaultsPostProcessor - Devtools property defaults active! Set 'spring.devtools.add-properties' to 'false' to disable
+2026-05-29 11:50:43.913 [restartedMain] INFO  org.springframework.boot.devtools.env.DevToolsPropertyDefaultsPostProcessor - For additional web related logging consider setting the 'logging.level.web' property to 'DEBUG'
+2026-05-29 11:50:44.899 [restartedMain] INFO  org.springframework.data.repository.config.RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-05-29 11:50:45.031 [restartedMain] INFO  org.springframework.data.repository.config.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 121 ms. Found 16 JPA repository interfaces.
+2026-05-29 11:50:46.283 [restartedMain] INFO  org.springframework.boot.web.embedded.tomcat.TomcatWebServer - Tomcat initialized with port 9091 (https)
+2026-05-29 11:50:46.306 [restartedMain] INFO  org.apache.coyote.http11.Http11NioProtocol - Initializing ProtocolHandler ["https-jsse-nio-9091"]
+2026-05-29 11:50:46.314 [restartedMain] INFO  org.apache.catalina.core.StandardService - Starting service [Tomcat]
+2026-05-29 11:50:46.315 [restartedMain] INFO  org.apache.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/10.1.20]
+2026-05-29 11:50:46.388 [restartedMain] INFO  org.apache.catalina.core.ContainerBase.[Tomcat].[localhost].[/] - Initializing Spring embedded WebApplicationContext
+2026-05-29 11:50:46.390 [restartedMain] INFO  org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 2474 ms
+2026-05-29 11:50:46.672 [restartedMain] INFO  org.hibernate.jpa.internal.util.LogHelper - HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-05-29 11:50:46.758 [restartedMain] INFO  org.hibernate.Version - HHH000412: Hibernate ORM core version 6.4.4.Final
+2026-05-29 11:50:46.811 [restartedMain] INFO  org.hibernate.cache.internal.RegionFactoryInitiator - HHH000026: Second-level cache disabled
+2026-05-29 11:50:47.125 [restartedMain] INFO  org.springframework.orm.jpa.persistenceunit.SpringPersistenceUnitInfo - No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-05-29 11:50:47.163 [restartedMain] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
+2026-05-29 11:50:47.497 [restartedMain] INFO  com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@57979358
+2026-05-29 11:50:47.499 [restartedMain] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
+2026-05-29 11:50:47.558 [restartedMain] WARN  org.hibernate.orm.deprecation - HHH90000025: MySQLDialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2026-05-29 11:50:48.798 [restartedMain] INFO  org.hibernate.engine.transaction.jta.platform.internal.JtaPlatformInitiator - HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-05-29 11:50:48.888 [restartedMain] INFO  org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean - Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-05-29 11:50:49.635 [restartedMain] INFO  org.springframework.data.jpa.repository.query.QueryEnhancerFactory - Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-05-29 11:50:50.920 [restartedMain] WARN  org.springframework.boot.autoconfigure.orm.jpa.JpaBaseConfiguration$JpaWebConfiguration - spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-05-29 11:50:51.467 [restartedMain] INFO  org.springframework.security.web.DefaultSecurityFilterChain - Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@a726ced, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@72d52d30, org.springframework.security.web.context.SecurityContextHolderFilter@2feb7aa3, org.springframework.security.web.header.HeaderWriterFilter@1b8898c, org.springframework.web.filter.CorsFilter@6188f102, org.springframework.security.web.authentication.logout.LogoutFilter@2ddf3ef8, com.clinic.config.security.JwtCookieAuthenticationFilter@26317ac3, org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter@74451331, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@247645e8, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@74ef66fb, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@3fbd6fec, org.springframework.security.web.session.SessionManagementFilter@37843cf1, org.springframework.security.web.access.ExceptionTranslationFilter@233136fb, org.springframework.security.web.access.intercept.AuthorizationFilter@6139b949]
+2026-05-29 11:50:51.858 [restartedMain] INFO  org.springframework.boot.devtools.autoconfigure.OptionalLiveReloadServer - LiveReload server is running on port 35729
+2026-05-29 11:50:51.875 [restartedMain] INFO  org.apache.coyote.http11.Http11NioProtocol - Starting ProtocolHandler ["https-jsse-nio-9091"]
+2026-05-29 11:50:51.956 [restartedMain] INFO  org.apache.tomcat.util.net.NioEndpoint.certificate - Connector [https-jsse-nio-9091], TLS virtual host [_default_], certificate type [UNDEFINED] configured from keystore [C:\Users\2492207\.keystore] using alias [ijdes] with trust store [null]
+2026-05-29 11:50:51.980 [restartedMain] INFO  org.springframework.boot.web.embedded.tomcat.TomcatWebServer - Tomcat started on port 9091 (https) with context path ''
+2026-05-29 11:50:51.988 [restartedMain] INFO  com.clinic.ClinicManagementApplication - Started ClinicManagementApplication in 8.496 seconds (process running for 9.547)
+2026-05-29 11:50:51.995 [restartedMain] INFO  jdk.proxy4.$Proxy150 - ▶ ENTERING: UserRepository.findByUsername(..) | Args: [admin]
+2026-05-29 11:50:52.118 [restartedMain] DEBUG org.hibernate.SQL - 
+    select
+        u1_0.id,
+        u1_0.email,
+        u1_0.full_name,
+        u1_0.password,
+        u1_0.provider_id,
+        u1_0.role,
+        u1_0.username 
+    from
+        users u1_0 
+    where
+        u1_0.username=?
+2026-05-29 11:50:52.123 [restartedMain] TRACE org.hibernate.orm.jdbc.bind - binding parameter (1:VARCHAR) <- [admin]
+2026-05-29 11:50:52.145 [restartedMain] INFO  jdk.proxy4.$Proxy150 - ◀ EXITING: UserRepository.findByUsername(..) | Duration: 149ms | Return: Optional[User [id=1, username=admin, password=$2a$10$qxCgHuo85TdU7R28rX.onu5MHIJfw6UxEFaTZMHFVoRfdchRFtwRm, fullName=System Root Administrator, email=admin@clinic.com, role=ROLE_ADMIN, providerId=null]]
+2026-05-29 11:50:52.785 [https-jsse-nio-9091-exec-3] INFO  org.apache.catalina.core.ContainerBase.[Tomcat].[localhost].[/] - Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-05-29 11:50:52.786 [https-jsse-nio-9091-exec-3] INFO  org.springframework.web.servlet.DispatcherServlet - Initializing Servlet 'dispatcherServlet'
+2026-05-29 11:50:52.788 [https-jsse-nio-9091-exec-3] INFO  org.springframework.web.servlet.DispatcherServlet - Completed initialization in 2 ms
+2026-05-29 11:50:52.952 [https-jsse-nio-9091-exec-3] INFO  com.clinic.service.CustomUserDetailsService - ▶ ENTERING: CustomUserDetailsService.loadUserByUsername(..) | Args: [admin]
+2026-05-29 11:50:52.952 [https-jsse-nio-9091-exec-3] INFO  jdk.proxy4.$Proxy150 - ▶ ENTERING: UserRepository.findByUsername(..) | Args: [admin]
+2026-05-29 11:50:52.952 [https-jsse-nio-9091-exec-3] DEBUG org.hibernate.SQL - 
+    select
+        u1_0.id,
+        u1_0.email,
+        u1_0.full_name,
+        u1_0.password,
+        u1_0.provider_id,
+        u1_0.role,
+        u1_0.username 
+    from
+        users u1_0 
+    where
+        u1_0.username=?
+2026-05-29 11:50:52.957 [https-jsse-nio-9091-exec-3] TRACE org.hibernate.orm.jdbc.bind - binding parameter (1:VARCHAR) <- [admin]
+2026-05-29 11:50:52.959 [https-jsse-nio-9091-exec-3] INFO  jdk.proxy4.$Proxy150 - ◀ EXITING: UserRepository.findByUsername(..) | Duration: 7ms | Return: Optional[User [id=1, username=admin, password=$2a$10$qxCgHuo85TdU7R28rX.onu5MHIJfw6UxEFaTZMHFVoRfdchRFtwRm, fullName=System Root Administrator, email=admin@clinic.com, role=ROLE_ADMIN, providerId=null]]
+2026-05-29 11:50:52.961 [https-jsse-nio-9091-exec-3] INFO  com.clinic.service.CustomUserDetailsService - ◀ EXITING: CustomUserDetailsService.loadUserByUsername(..) | Duration: 9ms | Return: com.clinic.model.CustomUserDetails@5822121b
+2026-05-29 11:50:52.995 [https-jsse-nio-9091-exec-3] INFO  com.clinic.controller.MainController - ▶ ENTERING: MainController.showHome() | Args: []
+2026-05-29 11:50:52.995 [https-jsse-nio-9091-exec-3] INFO  com.clinic.controller.MainController - ◀ EXITING: MainController.showHome() | Duration: 0ms | Return: home
+2026-05-29 11:50:55.257 [https-jsse-nio-9091-exec-1] INFO  com.clinic.service.CustomUserDetailsService - ▶ ENTERING: CustomUserDetailsService.loadUserByUsername(..) | Args: [admin]
+2026-05-29 11:50:55.257 [https-jsse-nio-9091-exec-1] INFO  jdk.proxy4.$Proxy150 - ▶ ENTERING: UserRepository.findByUsername(..) | Args: [admin]
+2026-05-29 11:50:55.261 [https-jsse-nio-9091-exec-1] DEBUG org.hibernate.SQL - 
+    select
+        u1_0.id,
+        u1_0.email,
+        u1_0.full_name,
+        u1_0.password,
+        u1_0.provider_id,
+        u1_0.role,
+        u1_0.username 
+    from
+        users u1_0 
+    where
+        u1_0.username=?
+2026-05-29 11:50:55.261 [https-jsse-nio-9091-exec-1] TRACE org.hibernate.orm.jdbc.bind - binding parameter (1:VARCHAR) <- [admin]
+2026-05-29 11:50:55.266 [https-jsse-nio-9091-exec-1] INFO  jdk.proxy4.$Proxy150 - ◀ EXITING: UserRepository.findByUsername(..) | Duration: 8ms | Return: Optional[User [id=1, username=admin, password=$2a$10$qxCgHuo85TdU7R28rX.onu5MHIJfw6UxEFaTZMHFVoRfdchRFtwRm, fullName=System Root Administrator, email=admin@clinic.com, role=ROLE_ADMIN, providerId=null]]
+2026-05-29 11:50:55.267 [https-jsse-nio-9091-exec-1] INFO  com.clinic.service.CustomUserDetailsService - ◀ EXITING: CustomUserDetailsService.loadUserByUsername(..) | Duration: 10ms | Return: com.clinic.model.CustomUserDetails@30b255d1
+2026-05-29 11:50:55.268 [https-jsse-nio-9091-exec-1] INFO  com.clinic.controller.MainController - ▶ ENTERING: MainController.showLogin() | Args: []
+2026-05-29 11:50:55.268 [https-jsse-nio-9091-exec-1] INFO  com.clinic.controller.MainController - ◀ EXITING: MainController.showLogin() | Duration: 0ms | Return: login

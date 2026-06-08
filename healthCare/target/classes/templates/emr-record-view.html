@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>EMR Record View</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --hospital-primary: #0f4c5c;
+            --hospital-accent: #fb8b24;
+            --text-dark: #22223b;
+            --text-muted: #64748b;
+            --bg-light: #f8fafc;
+        }
+
+        body { 
+            background: #f4f9f9; 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            color: var(--text-dark);
+        }
+
+        .card { 
+            border: none;
+            border-radius: 16px; 
+            box-shadow: 0 4px 20px rgba(15, 76, 92, 0.05); 
+            background: #ffffff;
+        }
+
+        .page-header {
+            border-bottom: 2px solid rgba(15, 76, 92, 0.08);
+            padding-bottom: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .section-title { 
+            font-size: 1.1rem; 
+            font-weight: 700; 
+            color: var(--hospital-primary); 
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid #f1f5f9;
+            padding-bottom: 0.5rem;
+        }
+
+        .icon { 
+            color: var(--hospital-accent); 
+            margin-right: 10px; 
+        }
+        
+        .icon-primary {
+            color: var(--hospital-primary);
+            margin-right: 12px;
+        }
+
+        .form-label-static {
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 0.25rem;
+            font-size: 0.92rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-value-static {
+            font-weight: 500;
+            color: var(--text-dark);
+            font-size: 1.05rem;
+            word-break: break-word;
+            padding: 0.5rem 0.75rem;
+            background-color: var(--bg-light);
+            border-radius: 8px;
+            min-height: 38px;
+            display: flex;
+            align-items: center;
+        }
+
+        .btn-custom-back {
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: var(--text-muted);
+            font-weight: 600;
+            border-radius: 10px;
+            padding: 0.5rem 1.25rem;
+            transition: all 0.2s ease;
+        }
+
+        .btn-custom-back:hover {
+            background: var(--hospital-primary);
+            color: #ffffff;
+            border-color: var(--hospital-primary);
+            box-shadow: 0 4px 12px rgba(15, 76, 92, 0.15);
+        }
+    </style>
+</head>
+<body>
+<div class="container py-5" style="max-width: 1000px;">
+
+    <div class="d-flex justify-content-between align-items-center page-header">
+        <a href="/admin/provider-emr" class="btn btn-custom-back">
+            <i class="fa fa-arrow-left me-2"></i>Back to Provider EMR
+        </a>
+        <span class="badge bg-success px-3 py-2 rounded-pill fs-7">EMR Finalized</span>
+    </div>
+
+    <div th:if="${encounter != null}">
+        <div class="card p-4 md-p-5">
+            
+            <div class="d-flex align-items-center mb-4">
+                <i class="fa-solid fa-file-medical fa-2x icon-primary"></i>
+                <h2 class="mb-0 fw-bold" style="color: var(--hospital-primary);">
+                    Encounter Record <span class="text-muted fw-normal" th:text="'#' + ${encounter.encounterId}"></span>
+                </h2>
+            </div>
+            
+            <div class="row g-4 mb-4">
+                <div class="col-md-6">
+                    <div class="p-3 border border-light-subtle rounded-3 bg-light-subtle">
+                        <div class="section-title"><i class="fa fa-user-injured icon"></i>Patient Info</div>
+                        <div class="row align-items-center">
+                            <div class="col-4 form-label-static">Patient ID</div>
+                            <div class="col-8 form-value-static" th:text="${encounter.patientId}"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="p-3 border border-light-subtle rounded-3 bg-light-subtle">
+                        <div class="section-title"><i class="fa fa-user-md icon"></i>Provider Info</div>
+                        <div class="row align-items-center">
+                            <div class="col-4 form-label-static">Provider ID</div>
+                            <div class="col-8 form-value-static" th:text="${encounter.providerId}"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-12">
+                    <div class="section-title"><i class="fa fa-notes-medical icon"></i>Clinical Documentation Details</div>
+                </div>
+                
+                <div class="col-md-6">
+                    <label class="form-label-static"><i class="fa fa-calendar-check icon"></i> Date & Time</label>
+                    <div class="form-value-static" th:text="${#temporals.format(encounter.encounterDate, 'yyyy-MM-dd HH:mm')}"></div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label-static"><i class="fa fa-comment-medical icon"></i> Chief Complaint</label>
+                    <div class="form-value-static" th:text="${encounter.chiefComplaint}"></div>
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label-static"><i class="fa fa-stethoscope icon"></i> Diagnosis</label>
+                    <div class="form-value-static" th:text="${encounter.diagnosis}"></div>
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label-static"><i class="fa fa-pills icon"></i> Treatment Plan</label>
+                    <div class="form-value-static" th:text="${encounter.treatmentPlan}"></div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div th:if="${encounter == null}">
+        <div class="alert alert-danger p-4 d-flex align-items-center rounded-3 border-0 shadow-sm" role="alert">
+            <i class="fa-solid fa-circle-exclamation fa-2x me-3"></i>
+            <div>
+                <h5 class="alert-heading fw-bold mb-1">Encounter Not Found</h5>
+                <p class="mb-0">The requested electronic medical record tracking instance cannot be resolved or does not exist.</p>
+            </div>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

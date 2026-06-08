@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IJDES Super Speciality Hospital | Advanced Medical Excellence</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <style>
+		:root { 
+		    --hospital-primary: #0f4c5c; 
+		    --hospital-secondary: #e36414;
+		    --hospital-dark: #0a252c;
+		    --hospital-light: #f4f9f9;
+		    --hospital-accent: #fb8b24;
+		}
+
+		/* Navbar Base Styling */
+		.navbar-custom { 
+		    background: rgba(255, 255, 255, 0.95) !important; 
+		    backdrop-filter: blur(15px); 
+		    -webkit-backdrop-filter: blur(15px);
+		    border-bottom: 1px solid #e2e8f0; 
+		    transition: all 0.3s ease;
+		}
+
+		/* Nav Links Micro-Transitions */
+		.nav-link-custom { 
+		    font-weight: 600; 
+		    color: #475569 !important; 
+		    font-size: 0.925rem; 
+		    border-radius: 6px;
+		    transition: all 0.2s ease-in-out; 
+		}
+		.nav-link-custom:hover { 
+		    color: var(--hospital-primary) !important; 
+		    background-color: rgba(15, 76, 92, 0.04);
+		}
+
+		/* Call-to-Action Premium Button Adjustments */
+		.btn-premium-accent { 
+		    background: linear-gradient(135deg, var(--hospital-secondary), var(--hospital-accent)); 
+		    color: #ffffff !important; 
+		    border-radius: 9999px; 
+		    box-shadow: 0 4px 12px rgba(227, 100, 20, 0.2); 
+		    transition: all 0.2s ease-in-out; 
+		}
+		.btn-premium-accent:hover { 
+		    transform: translateY(-1px); 
+		    box-shadow: 0 6px 20px rgba(227, 100, 20, 0.35); 
+		}
+       
+        
+        body { font-family: var(--font-display); background-color: #ffffff; color: #334155; overflow-x: hidden; }
+        
+        /* Premium Top Notification Welcome Bar Ribbon Element */
+        .top-welcome-bar { background: linear-gradient(90deg, var(--hospital-dark), var(--hospital-primary)); color: #e2e8f0; font-size: 0.85rem; padding: 10px 0; font-weight: 500; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .top-welcome-bar i { color: var(--hospital-accent); }
+
+        
+        .navbar-brand-title { font-family: var(--font-display); font-weight: 800; font-size: 1.45rem; letter-spacing: -0.03em; color: var(--hospital-primary) !important; display: flex; align-items: center; gap: 10px; }
+        .navbar-brand-title span { color: var(--hospital-secondary); }
+        
+        /* Cinematic Hero Stage Section Frame Component Backdrop Layout */
+        .premium-hero-viewport {
+            background: linear-gradient(135deg, rgba(10,37,44,0.92) 30%, rgba(15,76,92,0.75) 100%), 
+                        url('https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=1920&q=80');
+            background-size: cover; background-position: center; background-attachment: fixed;
+            min-height: 92vh; display: flex; align-items: center; position: relative; padding: 80px 0;
+        }
+        .hero-serif-title { font-family: var(--font-serif); font-size: 4.25rem; font-weight: 700; line-height: 1.15; color: #ffffff; margin-bottom: 24px; }
+        .hero-serif-title span { font-style: italic; font-weight: 400; color: var(--hospital-accent); }
+        
+        /* Translucent Glassmorphic Information Shield Wrapper Objects */
+        .glass-infoshield {
+            background: rgba(255, 255, 255, 0.06); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 24px; padding: 48px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Action Controls Buttons Modules Interactive Presets */
+        .btn-premium-accent { background: linear-gradient(135deg, var(--hospital-secondary), var(--hospital-accent)); color: white !important; font-weight: 700; padding: 14px 36px; border-radius: 9999px; border: none; box-shadow: 0 10px 20px -5px rgba(227,100,20,0.4); transition: all 0.3s ease; text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.85rem; }
+        .btn-premium-accent:hover { transform: translateY(-2px); box-shadow: 0 15px 25px -5px rgba(227,100,20,0.6); }
+        .btn-premium-outline { background: transparent; color: white !important; font-weight: 700; padding: 14px 32px; border-radius: 9999px; border: 2px solid rgba(255,255,255,0.4); transition: all 0.3s ease; text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.85rem; }
+        .btn-premium-outline:hover { background: #ffffff; color: var(--hospital-primary) !important; border-color: #ffffff; transform: translateY(-2px); }
+
+        /* Floating Instant-Access Quick Actions Platform Bar Grid */
+        .floating-action-bar { margin-top: -60px; position: relative; z-index: 10; }
+        .quick-action-card { background: #ffffff; border: none; border-radius: 18px; padding: 32px; box-shadow: 0 20px 25px -5px rgba(15,23,42,0.06); display: flex; align-items: flex-start; gap: 20px; transition: all 0.3s ease; height: 100%; border-bottom: 4px solid transparent; }
+        .quick-action-card:hover { transform: translateY(-5px); box-shadow: 0 30px 35px -5px rgba(15,23,42,0.1); border-bottom-color: var(--hospital-secondary); }
+        .action-icon-wrapper { width: 64px; height: 64px; border-radius: 14px; background: #eef8fa; color: var(--hospital-primary); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; flex-shrink: 0; }
+
+        /* Super Speciality Department Exhibition Showroom Cards Grid */
+        .showroom-section { background-color: var(--hospital-light); padding: 100px 0; }
+        .showroom-card { border: none; border-radius: 20px; overflow: hidden; background: #ffffff; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.02); transition: all 0.3s ease; height: 100%; }
+        .showroom-card:hover { transform: translateY(-8px); box-shadow: 0 20px 25px -5px rgba(0,0,0,0.08); }
+        .showroom-img-frame { height: 220px; overflow: hidden; position: relative; }
+        .showroom-img-frame img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+        .showroom-card:hover .showroom-img-frame img { transform: scale(1.08); }
+        .showroom-badge { position: absolute; bottom: 16px; left: 16px; background: rgba(15,76,92,0.95); backdrop-filter: blur(5px); color: white; padding: 6px 14px; font-size: 0.75rem; font-weight: 700; border-radius: 6px; text-transform: uppercase; letter-spacing: 0.05em; }
+        
+        /* Clinical Capabilities Analytic Numeric Counters Counter Strip */
+        .metrics-strip-row { background: linear-gradient(135deg, var(--hospital-primary), var(--hospital-dark)); color: white; padding: 80px 0; }
+        .counter-numeric { font-size: 3rem; font-weight: 800; color: var(--hospital-accent); font-family: var(--font-display); letter-spacing: -0.02em; }
+
+        /* Elegant Patient Testimonials Corridor Framework Slider */
+        .testimonial-corridor { padding: 100px 0; background-color: #ffffff; }
+        .testimonial-bubble { padding: 40px; background: var(--hospital-light); border-radius: 24px; position: relative; border-left: 5px solid var(--hospital-primary); }
+        .testimonial-bubble::after { content: "\f10e"; font-family: "Font Awesome 6 Free"; font-weight: 900; position: absolute; bottom: 20px; right: 30px; font-size: 3rem; color: rgba(15,76,92,0.05); }
+
+        /* Enterprise Operations Footer Hub Grid Structure Container */
+        .footer-hub-dock { background: var(--hospital-dark); color: #94a3b8; padding: 80px 0 30px; font-size: 0.9rem; }
+        .footer-header-title { color: #ffffff; font-weight: 700; font-size: 1.15rem; margin-bottom: 24px; position: relative; padding-bottom: 10px; }
+        .footer-header-title::after { content: ''; position: absolute; bottom: 0; left: 0; width: 40px; height: 30px; border-bottom: 2px solid var(--hospital-secondary); }
+        .footer-links-list { list-style: none; padding: 0; margin: 0; }
+        .footer-links-list li { margin-bottom: 12px; }
+        .footer-links-list a { color: #94a3b8; text-decoration: none; transition: color 0.2s; }
+        .footer-links-list a:hover { color: #ffffff; }
+    </style>
+</head>
+<body>
+
+  
+
+	<nav class="navbar navbar-expand-lg sticky-top navbar-custom shadow-sm py-3">
+	    <div class="container">
+	        <a class="navbar-brand-title text-decoration-none d-flex align-items-center me-4" href="#" style="white-space: nowrap; min-width: max-content;">
+	            <i class="fa-solid fa-house-medical-circle-check fa-xl me-2" style="color: var(--hospital-primary);"></i>
+	            <div class="d-flex align-items-center gap-2" style="font-size: 1.35rem; tracking-spacing: -0.02em;">
+	                <span class="fw-extrabold text-uppercase" style="color: var(--hospital-accent); font-weight: 800;">IJDES</span>
+	                <span class="fw-bold text-uppercase" style="color: var(--hospital-primary); font-weight: 700; letter-spacing: 0.5px;">Super Speciality</span>
+	            </div>
+	        </a>
+
+	        <button class="navbar-toggler border-0 shadow-none p-2" type="button" data-bs-toggle="collapse" data-bs-target="#navBarMainDesk" aria-controls="navBarMainDesk" aria-expanded="false" aria-label="Toggle navigation">
+	            <span class="navbar-toggler-icon" style="filter: contrast(0.8);"></span>
+	        </button>
+
+	        <div class="collapse navbar-collapse" id="navBarMainDesk">
+	            <ul class="navbar-nav mx-auto mb-2 mb-lg-0 align-items-center gap-1">
+	                <li class="nav-item"><a class="nav-link nav-link-custom px-3 py-2" href="#about">About Institute</a></li>
+	                <li class="nav-item"><a class="nav-link nav-link-custom px-3 py-2" href="#specialities">Speciality Units</a></li>
+	                <li class="nav-item"><a class="nav-link nav-link-custom px-3 py-2" href="#metrics">Clinical Metrics</a></li>
+	                <li class="nav-item"><a class="nav-link nav-link-custom px-3 py-2" href="#testimonials">Reviews</a></li>
+	            </ul>
+
+	            <div class="d-flex align-items-center justify-content-center mt-3 mt-lg-0">
+	                <a th:href="@{/login}" class="btn btn-premium-accent d-inline-flex align-items-center gap-2 px-4 py-2.5 shadow-sm border-0">
+	                    <i class="fa-solid fa-user-shield fs-6"></i>
+	                    <span class="fw-bold text-uppercase tracking-wider" style="font-size: 0.8rem;">Staff Portal Access</span>
+	                </a>
+	            </div>
+	        </div>
+	    </div>
+	</nav>
+    <header class="premium-hero-viewport">
+        <div class="container">
+            <div class="row">
+                <div class="col-xl-8 col-lg-10">
+                    <div class="glass-infoshield">
+                        <span class="badge bg-warning text-dark fw-bold mb-3 px-3 py-2 text-uppercase tracking-wider">National Healthcare Leader</span>
+                        <h1 class="hero-serif-title">Where <span>Advanced Science</span> Meets Ultimate Healing.</h1>
+                        <p class="text-white text-opacity-90 lead mb-5 fs-5 lh-base">IJDES Super Speciality Hospital delivers clinical excellence across multi-disciplinary domains. Combining world-renowned medical consultants with elite surgical infrastructure to redefine modern healthcare frameworks.</p>
+                        <div class="d-flex flex-sm-row flex-column gap-3">
+                            <a th:href="@{/login}" class="btn btn-premium-accent">Launch Enterprise Desk</a>
+                            <a href="#specialities" class="btn btn-premium-outline">Explore Medical Modalities</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section class="container floating-action-bar" id="about">
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="quick-action-card">
+                    <div class="action-icon-wrapper"><i class="fa-solid fa-user-doctor"></i></div>
+                    <div>
+                        <h5 class="fw-bold text-dark mb-2">Elite Physicians</h5>
+                        <p class="text-muted small m-0">Direct consultation processing channels with top-tier international medical board doctors.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="quick-action-card">
+                    <div class="action-icon-wrapper"><i class="fa-solid fa-microchip"></i></div>
+                    <div>
+                        <h5 class="fw-bold text-dark mb-2">Next-Gen Robotics</h5>
+                        <p class="text-muted small m-0">Equipped with ultra-modern minimally invasive surgical configurations and diagnostic suites.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="quick-action-card">
+                    <div class="action-icon-wrapper"><i class="fa-solid fa-notes-medical"></i></div>
+                    <div>
+                        <h5 class="fw-bold text-dark mb-2">Unified Care Mapping</h5>
+                        <p class="text-muted small m-0">Every registration, EMR record, and prescription stock tracking layer perfectly synchronized.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="specialities" class="showroom-section">
+        <div class="container">
+            <div class="text-center max-w-2xl mx-auto mb-5">
+                <span class="text-uppercase fw-bold text-secondary small tracking-widest d-block mb-2">Medical Center Of Excellence</span>
+                <h2 class="fw-bold text-dark display-5">Super Speciality Wings</h2>
+                <p class="text-muted">State-of-the-art clinical environments configured for targeted therapy execution.</p>
+            </div>
+            
+            <div class="row g-4">
+                <div class="col-lg-4 col-md-6">
+                    <div class="showroom-card">
+                        <div class="showroom-img-frame">
+                            <img src="https://images.unsplash.com/photo-1628348068343-c6a848d2b6dd?auto=format&fit=crop&w=600&q=80" alt="Cardiology">
+                            <span class="showroom-badge">Cardiovascular Axis</span>
+                        </div>
+                        <div class="p-4">
+                            <h5 class="fw-bold text-dark">Cardiology & Heart Institute</h5>
+                            <p class="text-muted small">Complex coronary intervention suites, structural heart defect patching, and advanced rhythm mapping arrays.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <div class="showroom-card">
+                        <div class="showroom-img-frame">
+                            <img src="https://images.unsplash.com/photo-1559757175-5700dde675bc?auto=format&fit=crop&w=600&q=80" alt="Neurology">
+                            <span class="showroom-badge">Neurological Desk</span>
+                        </div>
+                        <div class="p-4">
+                            <h5 class="fw-bold text-dark">Neurology & Comprehensive Neurosurgery</h5>
+                            <p class="text-muted small">Microscopic neuro-navigation setups managing deep brain mappings, stroke management, and spinal stabilization processes.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <div class="showroom-card">
+                        <div class="showroom-img-frame">
+                            <img src="https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=600&q=80" alt="Oncology">
+                            <span class="showroom-badge">Oncology Cells</span>
+                        </div>
+                        <div class="p-4">
+                            <h5 class="fw-bold text-dark">Oncology Excellence Center</h5>
+                            <p class="text-muted small">Targeted molecular chemotherapy tracks, precision linear accelerator radiation setups, and surgical tumor remediation.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="metrics" class="metrics-strip-row text-center">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-md-3 col-sm-6">
+                    <div class="counter-numeric">99.4%</div>
+                    <div class="text-white text-opacity-80 small fw-medium mt-1 text-uppercase tracking-wider">Surgical Success Rate</div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="counter-numeric">150+</div>
+                    <div class="text-white text-opacity-80 small fw-medium mt-1 text-uppercase tracking-wider">ICU Bed Infrastructure</div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="counter-numeric">24/7</div>
+                    <div class="text-white text-opacity-80 small fw-medium mt-1 text-uppercase tracking-wider">Level 1 Trauma Matrix</div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="counter-numeric">450+</div>
+                    <div class="text-white text-opacity-80 small fw-medium mt-1 text-uppercase tracking-wider">Global Research Affiliations</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="testimonials" class="testimonial-corridor">
+        <div class="container">
+            <div class="text-center mb-5">
+                <span class="text-uppercase fw-bold text-secondary small tracking-widest d-block mb-2">Transforming Patient Lives</span>
+                <h2 class="fw-bold text-dark">Patient Success Testimonials</h2>
+            </div>
+            
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="testimonial-bubble">
+                        <p class="text-dark-emphasis fst-italic mb-4">"The surgical precision of the cardiology matrix team at IJDES Super Speciality Hospital during my father's complex bypass intervention was miraculous. The care coordination from entry to checkout desk was impeccable."</p>
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width: 48px; height: 48px;">RH</div>
+                            <div>
+                                <h6 class="fw-bold text-dark m-0">Raymond Harrison</h6>
+                                <small class="text-muted">Validated Care Recipient Account</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="testimonial-bubble">
+                        <p class="text-dark-emphasis fst-italic mb-4">"The oncology infrastructure at IJDES represents true world-class medicine. Their precision targeted therapy saved my life, while the unified EMR data engine made my clinical record scheduling entirely effortless."</p>
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width: 48px; height: 48px;">EV</div>
+                            <div>
+                                <h6 class="fw-bold text-dark m-0">Dr. Eleanor Vance</h6>
+                                <small class="text-muted">Academic Clinical Scholar</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer-hub-dock">
+        <div class="container">
+            <div class="row g-5 mb-5">
+                <div class="col-lg-4">
+                    <h5 class="text-white fw-bold mb-3"><i class="fa-solid fa-house-medical-circle-check me-2 text-warning"></i>IJDES Hospital</h5>
+                    <p class="small text-muted lh-base mb-4">A national center of advanced medicine, offering super-specialized diagnostic, surgical, and post-operative rehabilitative operations across complex clinical verticals.</p>
+                </div>
+                <div class="col-lg-2 col-md-4">
+                    <h6 class="footer-header-title">Quick Navigation</h6>
+                    <ul class="footer-links-list small">
+                        <li><a href="#about">About Institute</a></li>
+                        <li><a href="#specialities">Speciality Wings</a></li>
+                        <li><a href="#metrics">Clinical Metrics</a></li>
+                        <li><a href="#testimonials">Patient Reviews</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-3 col-md-4">
+                    <h6 class="footer-header-title">Operational Access Modalities</h6>
+                    <ul class="footer-links-list small">
+                        <li><a th:href="@{/login}">Staff Portal Login</a></li>
+                        <li><a href="#">Physician EMR Console</a></li>
+                        <li><a href="#">Triage Care Interface</a></li>
+                        <li><a href="#">Claims Processing Ledger</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-3 col-md-4">
+                    <h6 class="footer-header-title">Corporate Registry Axis</h6>
+                    <p class="small text-muted mb-2">IJDES Medical Infrastructure Compound,</p>
+                    <p class="small text-muted mb-3">Building 90, Core Clinical Highway Axis</p>
+                    <p class="small text-white m-0"><i class="fa-solid fa-envelope me-2 text-warning"></i>thentamizh2010@gmail.com</p>
+                </div>
+            </div>
+            <div class="border-top border-secondary opacity-20 pt-4 text-center small text-muted">
+                <p class="m-0">&copy; 2026 IJDES Super Speciality Hospital Enterprise Network. All clinical audit trails and data access paths securely monitored.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IJDES Gateway | Prescriptions</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root { 
+            --ijdes-navy-dark: #0c1a24;
+            --ijdes-navy-hover: #152936;
+            --ijdes-orange: #ff7a32;
+            --ijdes-bg: #f3f7f9;
+            --sidebar-width: 260px;
+            --card-shadow: 0 4px 20px rgba(120, 140, 160, 0.06);
+        }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--ijdes-bg); color: #2c3a47; min-height: 100vh; }
+        .sidebar-dock { 
+            width: var(--sidebar-width); height: 100vh; position: fixed; top: 0; left: 0; 
+            background-color: var(--ijdes-navy-dark);
+            color: #92a7b6; border-right: 1px solid rgba(255, 255, 255, 0.05); z-index: 100;
+            display: flex; flex-direction: column;
+        }
+        .sidebar-brand { padding: 24px; font-size: 1.15rem; font-weight: 800; color: #ffffff; border-bottom: 1px solid rgba(255, 255, 255, 0.04); display: flex; align-items: center; gap: 10px; }
+        .sidebar-brand span { color: var(--ijdes-orange); }
+        .nav-section-title { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; color: #435b6c; padding: 24px 24px 8px; letter-spacing: 1.2px; }
+        .nav-menu-link { display: flex; align-items: center; gap: 12px; padding: 12px 24px; color: #92a7b6; font-weight: 600; font-size: 0.88rem; text-decoration: none; border-left: 4px solid transparent; transition: all 0.2s; }
+        .nav-menu-link i { width: 20px; text-align: center; font-size: 0.95rem; opacity: 0.8; }
+        .nav-menu-link:hover { background-color: var(--ijdes-navy-hover); color: #ffffff; }
+        .nav-menu-link.active { background-color: #112533; color: #ffffff; border-left-color: var(--ijdes-orange); }
+        
+        .workspace-viewport { margin-left: var(--sidebar-width); padding: 32px; min-height: 100vh; }
+        .admin-header-panel { background: #ffffff; border: 1px solid rgba(220, 228, 235, 0.6); border-radius: 16px; padding: 24px 32px; box-shadow: var(--card-shadow); }
+        
+        .tab-custom .nav-link { color: #728494; font-weight: 700; font-size: 0.88rem; border: none; border-bottom: 3px solid transparent; padding: 12px 20px; border-radius: 0; }
+        .tab-custom .nav-link.active { color: var(--ijdes-navy-dark); border-bottom-color: var(--ijdes-orange); background: transparent; }
+        .tab-custom .nav-link:hover { color: var(--ijdes-navy-dark); }
+        
+        .rx-card { background: #ffffff; border: 1px solid rgba(220, 228, 235, 0.7); border-radius: 14px; overflow: hidden; margin-bottom: 16px; transition: all 0.2s; }
+        .rx-card:hover { box-shadow: var(--card-shadow); }
+        .rx-card-header { background: #f8fafc; padding: 12px 20px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; }
+        .rx-card-body { padding: 0; }
+        .rx-item-row { padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #f1f5f9; }
+        .rx-item-row:last-child { border-bottom: none; }
+        .rx-card-footer { padding: 12px 20px; background: #fafbfc; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; }
+        
+        .badge-pending { background: #fef3c7; color: #92400e; font-weight: 700; font-size: 0.72rem; }
+        .badge-dispensed { background: #d1fae5; color: #065f46; font-weight: 700; font-size: 0.72rem; }
+        
+        .section-card { background: #ffffff; border: 1px solid rgba(220, 228, 235, 0.7); border-radius: 18px; padding: 28px; box-shadow: var(--card-shadow); }
+        .empty-state { text-align: center; padding: 40px 20px; color: #94a3b8; }
+        .empty-state i { font-size: 2.5rem; margin-bottom: 12px; color: #cbd5e1; }
+
+        .search-box { border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; transition: all 0.2s; }
+        .search-box:focus-within { border-color: var(--ijdes-navy-dark); box-shadow: 0 0 0 3px rgba(12,26,36,0.08); }
+        .search-box input { border: none; outline: none; background: transparent; font-size: 0.9rem; }
+        .search-box input:focus { box-shadow: none; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar-dock">
+        <div class="sidebar-brand">
+            <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ff7a32' width='24' height='24'><path d='M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z'/></svg>" alt="logo">
+            <div><span>IJDES</span> CLINICAL SYSTEM</div>
+        </div>
+        <div class="nav-section-title">Logistics Management</div>
+        <div class="nav-menu-list">
+            <a th:href="@{/ui/pharmacy/prescriptions}" class="nav-menu-link active"><i class="fa-solid fa-prescription"></i> Prescriptions</a>
+            <a th:href="@{/ui/pharmacy}" class="nav-menu-link"><i class="fa-solid fa-boxes-stacked"></i> Pharmacy Inventory</a>
+        </div>
+        <div style="flex-grow: 1;"></div>
+        <form th:action="@{/logout}" method="post" class="m-0 w-100">
+            <button type="submit" style="background: transparent; border: none; color: #ff6b6b; font-size: 0.85rem; font-weight: 600; display: flex; align-items: center; gap: 8px; width: 100%; padding: 20px 24px; border-top: 1px solid rgba(255,255,255,0.04); cursor: pointer;">
+                <i class="fas fa-power-off"></i> Logout
+            </button>
+        </form>
+    </div>
+
+    <div class="workspace-viewport">
+        
+        <div class="admin-header-panel d-flex flex-wrap justify-content-between align-items-center gap-4 mb-4">
+            <div class="d-flex align-items-center gap-3">
+                <div class="p-3 rounded-3" style="background-color: #f0f5f9; color: #2a75a9;">
+                    <i class="fa-solid fa-prescription fa-xl"></i>
+                </div>
+                <div>
+                    <h1 class="mb-0" style="font-size: 1.35rem; font-weight: 800; color: #1a2833;">Prescriptions</h1>
+                    <p class="text-muted m-0 small fw-medium mt-1">Manage today's orders, view history, and track fulfillment status.</p>
+                </div>
+            </div>
+            <div class="search-box d-flex align-items-center px-3 py-2" style="min-width: 380px;">
+                <i class="fa-solid fa-magnifying-glass text-muted me-2"></i>
+                <input type="text" id="rxSearch" class="form-control border-0 p-0" style="width: 100%;" placeholder="Search by Prescription ID...">
+                <button type="button" id="rxSearchBtn" class="btn btn-sm fw-bold ms-2 rounded-pill" style="background-color: var(--ijdes-navy-dark); color: #fff; font-size: 0.75rem; white-space: nowrap; padding: 6px 14px;">
+                    <i class="fa-solid fa-search me-1"></i>Search
+                </button>
+            </div>
+        </div>
+
+        <div th:if="${successMessage}" class="alert alert-success rounded-3 mb-4" th:text="${successMessage}"></div>
+        <div th:if="${errorMessage}" class="alert alert-danger rounded-3 mb-4" th:text="${errorMessage}"></div>
+
+        <!-- Main Tabs -->
+        <ul class="nav tab-custom mb-4" id="mainTab" role="tablist">
+            <li class="nav-item">
+                <button class="nav-link active" id="today-tab" data-bs-toggle="tab" data-bs-target="#todayPane" type="button">
+                    <i class="fa-solid fa-calendar-day me-2"></i>Today's Prescriptions
+                    <span class="badge rounded-pill ms-2" style="background: var(--ijdes-navy-dark); color: #fff; font-size: 0.7rem;" th:text="${#lists.size(todayPending)}">0</span>
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" id="history-tab" data-bs-toggle="tab" data-bs-target="#historyPane" type="button">
+                    <i class="fa-solid fa-clock-rotate-left me-2"></i>History
+                    <span class="badge rounded-pill ms-2 bg-secondary" style="font-size: 0.7rem;" th:text="${#lists.size(historyPending)}">0</span>
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" id="completed-tab" data-bs-toggle="tab" data-bs-target="#completedPane" type="button">
+                    <i class="fa-solid fa-circle-check me-2"></i>All Completed
+                    <span class="badge rounded-pill ms-2 bg-success" style="font-size: 0.7rem;" th:text="${#lists.size(todayCompleted) + #lists.size(historyCompleted)}">0</span>
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content">
+            <!-- TODAY TAB -->
+            <div class="tab-pane fade show active" id="todayPane">
+                <div class="row g-4">
+                    <div class="col-12">
+                        <div class="section-card">
+                            <h6 class="fw-bold mb-3 d-flex align-items-center justify-content-between">
+                                <span style="color: var(--ijdes-orange);"><i class="fa-solid fa-spinner fa-spin me-2"></i>Pending</span>
+                                <span class="badge bg-warning text-dark rounded-pill" th:text="${#lists.size(todayPending)}">0</span>
+                            </h6>
+                            <div th:if="${#lists.isEmpty(todayPending)}" class="empty-state">
+                                <i class="fa-solid fa-circle-check"></i>
+                                <p class="mb-0 fw-medium">All prescriptions fulfilled!</p>
+                            </div>
+                            <div style="max-height: 600px; overflow-y: auto;">
+                                <div th:each="rx : ${todayPending}" class="rx-card rx-searchable"
+                                     th:data-rx-id="${rx.prescriptionId}"
+                                     th:data-rx-date="${rx.prescribedDate != null ? #temporals.format(rx.prescribedDate, 'yyyy-MM-dd') : ''}">
+                                    <div class="rx-card-header">
+                                        <span class="fw-bold small" style="color: var(--ijdes-navy-dark);"><i class="fa-solid fa-prescription me-1"></i> Prescription ID: <span th:text="${rx.prescriptionId}">0</span></span>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <small class="text-muted" th:if="${rx.prescribedDate != null}" th:text="${#temporals.format(rx.prescribedDate, 'HH:mm')}"></small>
+                                            <span class="badge badge-pending rounded-pill px-2 py-1">Pending</span>
+                                        </div>
+                                    </div>
+                                    <div class="rx-card-body">
+                                        <div th:each="item : ${rx.items}" class="rx-item-row">
+                                            <div>
+                                                <span class="fw-semibold text-dark d-block" th:text="${item.medicationName}">Med</span>
+                                                <small class="text-muted"><i class="fa-solid fa-capsules me-1"></i>Qty: <strong th:text="${item.quantity}">1</strong> | <span th:text="${item.instructions}">Sig</span></small>
+                                            </div>
+                                            <span class="fw-bold small" style="color: var(--ijdes-navy-dark);" th:text="'₹' + ${#numbers.formatDecimal(item.cost, 1, 2)}">₹0.00</span>
+                                        </div>
+                                    </div>
+                                    <div class="rx-card-footer">
+                                        <span class="fw-bold" style="color: var(--ijdes-navy-dark);" th:text="'Total: ₹' + ${#numbers.formatDecimal(rx.totalCost, 1, 2)}">₹0.00</span>
+                                        <form th:action="@{/ui/pharmacy/dispense-prescription}" method="POST" class="m-0">
+                                            <input type="hidden" name="prescriptionId" th:value="${rx.prescriptionId}" />
+                                            <input type="hidden" name="totalCost" th:value="${rx.totalCost}" />
+                                            <input type="hidden" name="redirectTo" value="prescriptions" />
+                                            <button type="submit" class="btn btn-sm fw-bold px-3 rounded-pill" style="background-color: var(--ijdes-navy-dark); color: #fff; font-size: 0.78rem;">
+                                                <i class="fa-solid fa-check-double me-1"></i> Fulfill & Charge
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- HISTORY TAB -->
+            <div class="tab-pane fade" id="historyPane">
+                <div class="row g-4">
+                    <div class="col-12">
+                        <div class="section-card">
+                            <h6 class="fw-bold mb-3 d-flex align-items-center justify-content-between">
+                                <span style="color: var(--ijdes-orange);"><i class="fa-solid fa-spinner me-2"></i>Pending (Past)</span>
+                                <span class="badge bg-warning text-dark rounded-pill" th:text="${#lists.size(historyPending)}">0</span>
+                            </h6>
+                            <div th:if="${#lists.isEmpty(historyPending)}" class="empty-state">
+                                <i class="fa-solid fa-circle-check"></i>
+                                <p class="mb-0 fw-medium">No overdue prescriptions.</p>
+                            </div>
+                            <div style="max-height: 600px; overflow-y: auto;">
+                                <div th:each="rx : ${historyPending}" class="rx-card rx-searchable"
+                                     th:data-rx-id="${rx.prescriptionId}"
+                                     th:data-rx-date="${rx.prescribedDate != null ? #temporals.format(rx.prescribedDate, 'yyyy-MM-dd') : ''}">
+                                    <div class="rx-card-header">
+                                        <span class="fw-bold small" style="color: var(--ijdes-navy-dark);"><i class="fa-solid fa-prescription me-1"></i> Prescription ID: <span th:text="${rx.prescriptionId}">0</span></span>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <small class="text-muted" th:if="${rx.prescribedDate != null}" th:text="${#temporals.format(rx.prescribedDate, 'yyyy-MM-dd')}"></small>
+                                            <span class="badge badge-pending rounded-pill px-2 py-1">Pending</span>
+                                        </div>
+                                    </div>
+                                    <div class="rx-card-body">
+                                        <div th:each="item : ${rx.items}" class="rx-item-row">
+                                            <div>
+                                                <span class="fw-semibold text-dark d-block" th:text="${item.medicationName}">Med</span>
+                                                <small class="text-muted">Qty: <strong th:text="${item.quantity}">1</strong> | <span th:text="${item.instructions}">Sig</span></small>
+                                            </div>
+                                            <span class="fw-bold small" style="color: var(--ijdes-navy-dark);" th:text="'₹' + ${#numbers.formatDecimal(item.cost, 1, 2)}">₹0.00</span>
+                                        </div>
+                                    </div>
+                                    <div class="rx-card-footer">
+                                        <span class="fw-bold" style="color: var(--ijdes-navy-dark);" th:text="'Total: ₹' + ${#numbers.formatDecimal(rx.totalCost, 1, 2)}">₹0.00</span>
+                                        <form th:action="@{/ui/pharmacy/dispense-prescription}" method="POST" class="m-0">
+                                            <input type="hidden" name="prescriptionId" th:value="${rx.prescriptionId}" />
+                                            <input type="hidden" name="totalCost" th:value="${rx.totalCost}" />
+                                            <input type="hidden" name="redirectTo" value="prescriptions" />
+                                            <button type="submit" class="btn btn-sm fw-bold px-3 rounded-pill" style="background-color: var(--ijdes-navy-dark); color: #fff; font-size: 0.78rem;">
+                                                <i class="fa-solid fa-check-double me-1"></i> Fulfill & Charge
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ALL COMPLETED TAB -->
+            <div class="tab-pane fade" id="completedPane">
+                <div class="section-card">
+                    <h6 class="fw-bold mb-3 d-flex align-items-center justify-content-between">
+                        <span class="text-success"><i class="fa-solid fa-circle-check me-2"></i>All Completed Prescriptions</span>
+                        <span class="badge bg-success rounded-pill" th:text="${#lists.size(todayCompleted) + #lists.size(historyCompleted)}">0</span>
+                    </h6>
+                    <div th:if="${#lists.isEmpty(todayCompleted) and #lists.isEmpty(historyCompleted)}" class="empty-state">
+                        <i class="fa-solid fa-inbox"></i>
+                        <p class="mb-0 fw-medium">No completed prescriptions found.</p>
+                    </div>
+                    <div style="max-height: 700px; overflow-y: auto;">
+                        <div th:each="rx : ${todayCompleted}" class="rx-card rx-searchable"
+                             th:data-rx-id="${rx.prescriptionId}"
+                             th:data-rx-date="${rx.prescribedDate != null ? #temporals.format(rx.prescribedDate, 'yyyy-MM-dd') : ''}">
+                            <div class="rx-card-header">
+                                <span class="fw-bold small text-success"><i class="fa-solid fa-prescription me-1"></i> Prescription ID: <span th:text="${rx.prescriptionId}">0</span></span>
+                                <div class="d-flex align-items-center gap-2">
+                                    <small class="text-muted" th:if="${rx.prescribedDate != null}" th:text="${#temporals.format(rx.prescribedDate, 'yyyy-MM-dd HH:mm')}"></small>
+                                    <span class="badge badge-dispensed rounded-pill px-2 py-1"><i class="fa-solid fa-truck-ramp-box me-1"></i>Issued</span>
+                                </div>
+                            </div>
+                            <div class="rx-card-body">
+                                <div th:each="item : ${rx.items}" class="rx-item-row">
+                                    <div>
+                                        <span class="fw-semibold text-dark d-block" th:text="${item.medicationName}">Med</span>
+                                        <small class="text-muted"><i class="fa-solid fa-capsules me-1"></i>Qty: <strong th:text="${item.quantity}">1</strong> | <span th:text="${item.instructions}">Sig</span></small>
+                                    </div>
+                                    <span class="fw-bold small text-success" th:text="'₹' + ${#numbers.formatDecimal(item.cost, 1, 2)}">₹0.00</span>
+                                </div>
+                            </div>
+                            <div class="rx-card-footer">
+                                <span class="fw-bold text-success" th:text="'Total: ₹' + ${#numbers.formatDecimal(rx.totalCost, 1, 2)}">₹0.00</span>
+                                <span class="badge badge-dispensed rounded-pill px-3 py-1"><i class="fa-solid fa-check-double me-1"></i>Fulfilled</span>
+                            </div>
+                        </div>
+                        <div th:each="rx : ${historyCompleted}" class="rx-card rx-searchable"
+                             th:data-rx-id="${rx.prescriptionId}"
+                             th:data-rx-date="${rx.prescribedDate != null ? #temporals.format(rx.prescribedDate, 'yyyy-MM-dd') : ''}">
+                            <div class="rx-card-header">
+                                <span class="fw-bold small text-success"><i class="fa-solid fa-prescription me-1"></i> Prescription ID: <span th:text="${rx.prescriptionId}">0</span></span>
+                                <div class="d-flex align-items-center gap-2">
+                                    <small class="text-muted" th:if="${rx.prescribedDate != null}" th:text="${#temporals.format(rx.prescribedDate, 'yyyy-MM-dd HH:mm')}"></small>
+                                    <span class="badge badge-dispensed rounded-pill px-2 py-1"><i class="fa-solid fa-truck-ramp-box me-1"></i>Issued</span>
+                                </div>
+                            </div>
+                            <div class="rx-card-body">
+                                <div th:each="item : ${rx.items}" class="rx-item-row">
+                                    <div>
+                                        <span class="fw-semibold text-dark d-block" th:text="${item.medicationName}">Med</span>
+                                        <small class="text-muted"><i class="fa-solid fa-capsules me-1"></i>Qty: <strong th:text="${item.quantity}">1</strong> | <span th:text="${item.instructions}">Sig</span></small>
+                                    </div>
+                                    <span class="fw-bold small text-success" th:text="'₹' + ${#numbers.formatDecimal(item.cost, 1, 2)}">₹0.00</span>
+                                </div>
+                            </div>
+                            <div class="rx-card-footer">
+                                <span class="fw-bold text-success" th:text="'Total: ₹' + ${#numbers.formatDecimal(rx.totalCost, 1, 2)}">₹0.00</span>
+                                <span class="badge badge-dispensed rounded-pill px-3 py-1"><i class="fa-solid fa-check-double me-1"></i>Fulfilled</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function performSearch() {
+            const keyword = document.getElementById('rxSearch').value.toLowerCase().trim();
+            const activePane = document.querySelector('.tab-pane.show.active');
+            if (!activePane) return;
+            activePane.querySelectorAll('.rx-searchable').forEach(function(card) {
+                const rxId = (card.getAttribute('data-rx-id') || '');
+                if (!keyword || rxId === keyword) {
+                    card.style.display = '';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+        document.getElementById('rxSearchBtn').addEventListener('click', performSearch);
+        document.getElementById('rxSearch').addEventListener('keyup', function(e) {
+            if (e.key === 'Enter') performSearch();
+            if (!this.value.trim()) performSearch(); // reset when cleared
+        });
+        // Reset search when switching tabs
+        document.querySelectorAll('#mainTab button').forEach(function(tab) {
+            tab.addEventListener('shown.bs.tab', function() {
+                document.getElementById('rxSearch').value = '';
+                document.querySelectorAll('.rx-searchable').forEach(function(card) {
+                    card.style.display = '';
+                });
+            });
+        });
+    </script>
+</body>
+</html>

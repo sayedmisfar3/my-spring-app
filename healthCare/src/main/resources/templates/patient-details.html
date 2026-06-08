@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IJDES Gateway | Profile Summary</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root {
+--ijdes-navy-dark: #0c1a24;
+--ijdes-navy-hover: #152936;
+--ijdes-orange: #ff7a32;
+--ijdes-bg: #f3f7f9;
+--sidebar-width: 260px;
+--card-shadow: 0 4px 20px rgba(120, 140, 160, 0.08);
+}
+body { background-color: var(--ijdes-bg); font-family: 'Plus Jakarta Sans', sans-serif; color: #2c3a47; }
+.app-wrapper { display: flex; min-height: 100vh; }
+ 
+/* Sidebar Layout Configuration */
+.app-sidebar { width: var(--sidebar-width); background-color: var(--ijdes-navy-dark); color: #ffffff; flex-shrink: 0; display: flex; flex-direction: column; justify-content: space-between; border-right: 1px solid rgba(255,255,255,0.05); }
+.sidebar-brand-section { padding: 24px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid rgba(255,255,255,0.04); }
+.brand-logo-text { font-weight: 800; font-size: 1.15rem; color: #ffffff; text-transform: uppercase; }
+.brand-logo-text span { color: var(--ijdes-orange); }
+.sidebar-menu-heading { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 1.2px; color: #435b6c; padding: 24px 24px 8px 24px; font-weight: 700; }
+.sidebar-nav-link { display: flex; align-items: center; padding: 12px 24px; color: #92a7b6; text-decoration: none; font-size: 0.88rem; font-weight: 600; }
+.sidebar-nav-link.active { background-color: #112533; color: #ffffff; border-left: 4px solid var(--ijdes-orange); padding-left: 20px; }
+ 
+/* View Workspace Frame */
+.main-content-workspace { flex-grow: 1; padding: 32px; display: flex; flex-direction: column; align-items: center; }
+.premium-card { width: 100%; max-width: 850px; background: #ffffff; border-radius: 20px; box-shadow: var(--card-shadow); padding: 40px; border: 1px solid rgba(220, 228, 235, 0.7); }
+ 
+.avatar-box { width: 52px; height: 52px; background-color: #f0f5f9; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #496276; font-size: 1.4rem; }
+ 
+.detail-block-custom { background-color: #fafbfc; border: 1px solid #edf2f6; border-radius: 10px; padding: 16px 20px; height: 100%; }
+.detail-label-custom { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; color: #83929f; letter-spacing: 0.6px; margin-bottom: 4px; display: block; }
+.detail-value-custom { font-size: 0.95rem; font-weight: 600; color: #1a2833; }
+ 
+/* Status Tracking pill badges */
+.badge-status { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; padding: 6px 14px; border-radius: 6px; letter-spacing: 0.5px; }
+.badge-active { background-color: #eaf8f0; color: #1b874b; border: 1px solid #daf2e4; }
+.badge-inactive { background-color: #fff0f0; color: #dd3333; border: 1px solid #ffe0e0; }
+ 
+.btn-modify-prime { background-color: var(--ijdes-navy-dark); color: white; font-weight: 600; padding: 12px 28px; border-radius: 8px; border: none; font-size: 0.88rem; text-decoration: none; transition: all 0.2s; }
+.btn-modify-prime:hover { background-color: var(--ijdes-navy-hover); color: white; }
+.btn-panel-cancel { background-color: transparent; border: 1px solid #dbe3e9; color: #496276; font-weight: 600; padding: 12px 28px; border-radius: 8px; font-size: 0.88rem; text-decoration: none; }
+.btn-panel-cancel:hover { background-color: #f8fafc; }
+.logout-btn { background: transparent; border: none; color: #ff6b6b; font-size: 0.85rem; font-weight: 600; display: flex; align-items: center; gap: 8px; width: 100%; padding: 20px 24px; border-top: 1px solid rgba(255,255,255,0.04); text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="app-wrapper">
+<aside class="app-sidebar">
+<div class="d-flex flex-column w-100">
+<div class="sidebar-brand-section">
+<img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ff7a32' width='24' height='24'><path d='M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z'/></svg>" alt="logo">
+<div class="brand-logo-text"> <span>IJDES</span> CLINICAL SYSTEM</div>
+</div>
+<div class="sidebar-menu-heading">Clinical Operations</div>
+<a th:href="@{/patientsui/list}" class="sidebar-nav-link active"><i class="fas fa-users"></i> Patient Roster</a>
+</div>
+<form th:action="@{/logout}" method="post" class="m-0"><button type="submit" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</button></form>
+</aside>
+ 
+<main class="main-content-workspace">
+<div class="w-100 max-width-850 mb-3 align-self-center" style="max-width: 850px;">
+<a th:href="@{/patientsui/list}" class="text-decoration-none text-secondary fw-semibold d-inline-flex align-items-center gap-1">
+<i class="fas fa-arrow-left"></i> Return to Master Registry Index
+</a>
+</div>
+ 
+<div class="premium-card align-self-center" th:object="${patient}">
+<div class="d-flex justify-content-between align-items-start mb-4 pb-3 border-bottom flex-wrap gap-3">
+<div class="d-flex align-items-center gap-3">
+<div class="avatar-box"><i class="fas fa-user-shield"></i></div>
+<div>
+<h2 class="fw-bold m-0" style="color: #0c1a24; font-size: 1.5rem;" th:text="*{firstName + ' ' + lastName}"></h2>
+<p class="text-muted mb-0 mt-1" style="font-size: 0.82rem;">Clinical Identification Index Key: <span class="fw-bold text-dark font-monospace ms-1" th:text="*{medicalRecordNumber}"></span></p>
+</div>
+</div>
+<span class="badge-status"
+th:classappend="*{status == 'ACTIVE'} ? 'badge-active' : 'badge-inactive'"
+th:text="*{status}"></span>
+</div>
+ 
+<div class="row g-3">
+<div class="col-sm-6 col-12">
+  <div class="detail-block-custom">
+    <span class="detail-label-custom"><i class="fas fa-calendar-alt me-1 text-muted"></i> Date of Birth</span>
+    <span class="detail-value-custom" th:text="*{dateOfBirth}"></span>
+  </div>
+</div>
+<div class="col-sm-6 col-12">
+  <div class="detail-block-custom">
+    <span class="detail-label-custom"><i class="fas fa-venus-mars me-1 text-muted"></i> Gender Group</span>
+    <span class="detail-value-custom" th:text="*{gender}"></span>
+  </div>
+</div>
+<div class="col-sm-6 col-12">
+  <div class="detail-block-custom">
+    <span class="detail-label-custom"><i class="fas fa-phone me-1 text-muted"></i> Primary Phone Line</span>
+    <span class="detail-value-custom font-monospace" th:text="*{phone}"></span>
+  </div>
+</div>
+<div class="col-sm-6 col-12">
+  <div class="detail-block-custom">
+    <span class="detail-label-custom"><i class="fas fa-envelope me-1 text-muted"></i> Secure Email Address</span>
+    <span class="detail-value-custom text-break" th:text="*{email}"></span>
+  </div>
+</div>
+<div class="col-sm-6 col-12">
+  <div class="detail-block-custom">
+    <span class="detail-label-custom"><i class="fas fa-shield-alt me-1 text-muted"></i> Insured</span>
+    <span class="detail-value-custom" th:text="*{insured}"></span>
+  </div>
+</div>
+<div class="col-sm-6 col-12" th:if="${patient.insured == 'Yes'}">
+  <div class="detail-block-custom">
+    <span class="detail-label-custom"><i class="fas fa-shield-alt me-1 text-muted"></i> Insurance Plan</span>
+    <span class="detail-value-custom" th:text="*{insuranceName}"></span>
+  </div>
+</div>
+<div class="col-sm-6 col-12" th:if="${patient.insured == 'Yes'}">
+  <div class="detail-block-custom">
+    <span class="detail-label-custom"><i class="fas fa-money-bill-wave me-1 text-muted"></i> Coverage Amount</span>
+    <span class="detail-value-custom" th:text="${patient.insuranceAmount}"></span>
+  </div>
+</div>
+<div class="col-sm-6 col-12">
+  <div class="detail-block-custom">
+    <span class="detail-label-custom"><i class="fas fa-id-card me-1 text-muted"></i> Medical Record Number</span>
+    <span class="detail-value-custom font-monospace" th:text="*{medicalRecordNumber}"></span>
+  </div>
+</div>
+<div class="col-sm-6 col-12">
+  <div class="detail-block-custom">
+    <span class="detail-label-custom"><i class="fas fa-user-tag me-1 text-muted"></i> Status</span>
+    <span class="detail-value-custom" th:text="*{status}"></span>
+  </div>
+</div>
+<div class="col-12">
+  <div class="detail-block-custom">
+    <span class="detail-label-custom"><i class="fas fa-map-marker-alt me-1 text-muted"></i> Registered Physical Address</span>
+    <span class="detail-value-custom" th:text="*{address}"></span>
+  </div>
+</div>
+</div>
+ 
+<div class="d-flex justify-content-end gap-2 mt-5 pt-3 border-top">
+<a th:href="@{/patientsui/list}" class="btn btn-panel-cancel">Return to Index</a>
+<a th:href="@{'/patientsui/edit/' + *{patientId}}" class="btn btn-modify-prime d-inline-flex align-items-center">
+<i class="fas fa-user-edit me-2"></i>Modify Profile Parameters
+</a>
+</div>
+</div>
+</main>
+</div>
+</body>
+</html>

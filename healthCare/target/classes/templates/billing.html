@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IJDES System | Financial Ledger Desk</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --ijdes-navy-dark: #0c1a24;
+            --ijdes-navy-hover: #152936;
+            --ijdes-orange: #ff7a32;
+            --ijdes-bg: #f3f7f9;
+            --sidebar-width: 260px;
+            --card-shadow: 0 4px 20px rgba(120, 140, 160, 0.06);
+        }
+        body { background-color: var(--ijdes-bg); font-family: 'Plus Jakarta Sans', sans-serif; color: #2c3a47; overflow-x: hidden; min-height: 100vh; }
+        .app-wrapper { display: flex; min-height: 100vh; width: 100vw; }
+
+        .app-sidebar { 
+            width: var(--sidebar-width); 
+            background-color: var(--ijdes-navy-dark); 
+            color: #ffffff; 
+            flex-shrink: 0; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: space-between; 
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1020;
+            border-right: 1px solid rgba(255,255,255,0.05);
+        }
+        .sidebar-brand-section { padding: 24px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid rgba(255,255,255,0.04); }
+        .brand-logo-text { font-weight: 800; font-size: 1.15rem; color: #ffffff; text-transform: uppercase; letter-spacing: 0.5px; }
+        .brand-logo-text span { color: var(--ijdes-orange); }
+        .sidebar-menu-heading { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 1.2px; color: #435b6c; padding: 24px 24px 8px 24px; font-weight: 700; }
+        .sidebar-nav-link { display: flex; align-items: center; padding: 12px 24px; color: #92a7b6; text-decoration: none; font-size: 0.88rem; font-weight: 600; transition: all 0.2s ease; }
+        .sidebar-nav-link:hover { background-color: var(--ijdes-navy-hover); color: #ffffff; }
+        .sidebar-nav-link.active { background-color: #112533; color: #ffffff; border-left: 4px solid var(--ijdes-orange); padding-left: 20px; }
+        .sidebar-nav-link i { width: 20px; margin-right: 10px; font-size: 0.95rem; opacity: 0.8; }
+        .logout-btn { background: transparent; border: none; color: #ff6b6b; font-size: 0.85rem; font-weight: 600; display: flex; align-items: center; gap: 8px; width: 100%; padding: 20px 24px; border-top: 1px solid rgba(255,255,255,0.04); text-decoration: none; transition: all 0.2s; cursor: pointer; }
+        .logout-btn:hover { background: rgba(255, 107, 107, 0.06); color: #ff6b6b; }
+
+        .main-content-workspace { margin-left: var(--sidebar-width); padding: 32px; flex-grow: 1; min-height: 100vh; }
+
+        .admin-banner-card { background: #ffffff; border-radius: 16px; padding: 24px 32px; box-shadow: var(--card-shadow); margin-bottom: 24px; border: 1px solid rgba(220, 228, 235, 0.6); }
+        .banner-icon-box { width: 44px; height: 44px; background-color: #f0f5f9; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #2a75a9; font-size: 1.1rem; }
+
+        .registry-container-card { background: #ffffff; border-radius: 18px; box-shadow: var(--card-shadow); border: 1px solid rgba(220, 228, 235, 0.7); overflow: hidden; }
+        .registry-card-header { padding: 20px 32px; border-bottom: 1px solid #edf2f6; display: flex; justify-content: space-between; align-items: center; }
+
+        .custom-table th { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.8px; color: #728494; font-weight: 700; padding: 16px 20px; background-color: #fafbfc; border-bottom: 1px solid #edf2f6; }
+        .custom-table td { padding: 16px 20px; color: #384c5c; font-size: 0.88rem; border-bottom: 1px solid #edf2f6; font-weight: 500; }
+
+        .btn-orange-action { background-color: var(--ijdes-orange); color: #ffffff; font-weight: 600; font-size: 0.8rem; padding: 8px 18px; border-radius: 8px; border: none; text-decoration: none; transition: all 0.2s; }
+        .btn-orange-action:hover { background-color: #e06323; color: #ffffff; transform: translateY(-1px); }
+        .btn-navy-action { background-color: var(--ijdes-navy-dark); color: #ffffff; font-weight: 600; font-size: 0.82rem; padding: 8px 16px; border-radius: 8px; border: none; transition: background 0.2s; }
+        .btn-navy-action:hover { background-color: var(--ijdes-navy-hover); color: #fff; }
+
+        .preview-pane { background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 12px; max-height: 220px; overflow-y: auto; }
+        .charge-item-row { border-bottom: 1px solid #e2e8f0; font-size: 0.870rem; padding: 8px 4px; }
+        .charge-item-row:last-child { border-bottom: none; }
+    </style>
+</head>
+<body>
+    <div class="app-wrapper">
+        <div th:replace="_admin-sidebar :: adminSidebar('billing')"></div>
+
+        <main class="main-content-workspace">
+            <!-- Error/Success Alert Popup -->
+            <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert" style="border-radius:12px;">
+                <i class="fa-solid fa-circle-exclamation me-2"></i>
+                <strong>Claim Failed:</strong> <span th:text="${errorMessage}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show shadow-sm" role="alert" style="border-radius:12px;">
+                <i class="fa-solid fa-circle-check me-2"></i>
+                <span th:text="${successMessage}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+
+            <div class="admin-banner-card d-flex flex-wrap justify-content-between align-items-center gap-4">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="banner-icon-box shadow-sm"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+                    <div>
+                        <h4 class="fw-bold m-0" style="color: #1a2833; font-size: 1.35rem;">Billing & Insurance Accounts</h4>
+                    </div>
+                </div>
+                <div class="d-flex gap-2" sec:authorize="hasRole('BILLING_CLERK')">
+                    <button class="btn-orange-action shadow-sm" data-bs-toggle="modal" data-bs-target="#paymentModal">
+                        <i class="fa-solid fa-credit-card me-1"></i> Post Direct Payment
+                    </button>
+                </div>
+            </div>
+
+            <div class="registry-container-card">
+                <div class="registry-card-header">
+                    <span class="fw-bold text-secondary text-uppercase" style="font-size: 0.8rem;"><i class="fa-solid fa-list-check me-2" style="color: var(--ijdes-orange);"></i>Active Clinic Account Ledgers</span>
+                    <div class="gap-2 d-flex" sec:authorize="hasRole('BILLING_CLERK')">
+                        <button class="btn-navy-action" data-bs-toggle="modal" data-bs-target="#invoiceModal"><i class="fa-solid fa-plus me-1"></i> Build Invoice</button>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle m-0 custom-table">
+                        <thead>
+                            <tr>
+                                <th>Invoice ID</th>
+                                <th>Patient Details</th>
+                                <th>Encounter Context</th>
+                                <th>Total Billed</th>
+                                <th>Balance Due</th>
+                                <th>Insurance Coverage</th>
+                                <th>Ledger Status</th>
+                                <th class="text-center">Action Pipeline</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="inv : ${invoices}">
+                                <td class="fw-bold text-secondary font-monospace" th:text="${inv.invoiceId}"></td>
+                                <td>
+                                    <div class="fw-bold" style="color: #2a75a9;" th:text="${inv.patientName != null ? inv.patientName : 'Unknown Patient'}">John Doe</div>
+                                    <span class="badge bg-light border text-dark font-monospace" style="font-size:0.7rem;">PT-<span th:text="${inv.patientId}"></span></span>
+                                </td>
+                                <td>
+                                    <span class="text-muted small d-block">Encounter: <strong th:text="${inv.encounterId}"></strong></span>
+                                    <span class="text-secondary small font-monospace" th:text="${inv.invoiceDate}"></span>
+                                </td>
+                                <td class="fw-bold text-dark" th:text="${'₹' + inv.totalAmount}"></td>
+                                <td class="text-danger fw-bold" th:text="${'₹' + inv.balanceDue}"></td>
+                                <td>
+                                    <div th:if="${inv.hasInsurance}">
+                                        <span class="text-dark fw-semibold small d-block" th:text="${inv.insuranceProvider}">BlueCross</span>
+                                        <span class="text-muted font-monospace" style="font-size:0.72rem;"
+                                              th:if="${inv.policyNumber != null and !#strings.isEmpty(inv.policyNumber)}"
+                                              th:text="'Pol: ' + ${inv.policyNumber}">#BC-99231</span>
+                                        <span class="text-muted small font-monospace"
+                                              th:if="${inv.policyNumber == null or #strings.isEmpty(inv.policyNumber)}">
+                                            <i class="fa-solid fa-user-shield me-1" style="color: var(--ijdes-orange);"></i> Insured
+                                        </span>
+                                    </div>
+                                    <div th:unless="${inv.hasInsurance}">
+                                        <span class="text-muted small font-monospace"><i class="fa-solid fa-user-shield text-secondary me-1"></i> Self Pay Only</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge rounded-pill px-2 py-1 font-monospace text-uppercase small"
+                                          th:text="${inv.paymentStatus}"
+                                          th:classappend="${inv.paymentStatus.name() == 'PAID' ? 'bg-success text-white' : (inv.paymentStatus.name() == 'PARTIALLY_PAID' ? 'bg-warning text-dark' : 'bg-danger text-white')}">
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    <button th:if="${inv.hasInsurance && inv.paymentStatus.name() != 'PAID'}" 
+                                            class="btn-orange-action"
+                                            data-bs-toggle="modal" 
+                                            data-bs-target="#claimModal"
+                                            th:data-invoice-id="${inv.invoiceId}"
+                                            th:data-insurer-name="${inv.insuranceProvider}"
+                                            onclick="populateClaimModal(this)">
+                                        <i class="fa-solid fa-paper-plane me-1"></i> Claim
+                                    </button>
+                                    <span th:unless="${inv.hasInsurance}" class="text-muted small">-</span>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(invoices)}">
+                                <td colspan="8" class="text-center text-muted py-5 small font-monospace">No administrative transaction lines found.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Charge Modal -->
+    <div class="modal fade" id="chargeModal" tabindex="-1" aria-hidden="true">
+         <form th:action="@{/ui/billing/charge}" method="post" class="modal-content" id="chargeCaptureForm">
+              <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+            <div class="modal-header" style="background: var(--ijdes-navy-dark); color: #fff;">
+                <h5 class="modal-title fw-bold">Capture Itemized Treatment Charge</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body row g-3">
+                <div class="col-md-6"><label class="form-label small fw-bold">Encounter ID</label><input type="number" name="encounterId" class="form-control" required></div>
+                <div class="col-md-6"><label class="form-label small fw-bold">Billing Code (CPT/HCPCS)</label><input type="text" name="code" class="form-control" placeholder="e.g. 99213" required></div>
+                <div class="col-12"><label class="form-label small fw-bold">Service Description</label><input type="text" name="description" class="form-control" required></div>
+                <div class="col-12"><label class="form-label small fw-bold">Amount Fee (₹)</label><input type="number" step="0.01" name="amount" class="form-control" required></div>
+            </div>
+            <div class="modal-footer"><button type="submit" class="btn-orange-action w-100 py-2">Commit Charge Line Entry</button></div>
+        </form>
+    </div>
+
+    <!-- Invoice Modal -->
+    <div class="modal fade" id="invoiceModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+             <form th:action="@{/ui/billing/invoice/generate}" method="post" class="modal-content" id="invoiceGenerationForm">
+                  <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                <div class="modal-header" style="background: var(--ijdes-navy-dark); color: #fff;">
+                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-receipt me-2" style="color: var(--ijdes-orange);"></i>Build & Audit Invoice</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body row g-3">
+                    <div class="col-md-5">
+                        <label class="form-label small fw-bold">Encounter Link Target ID</label>
+                        <div class="input-group">
+                            <input type="number" id="inputEncounterId" name="encounterId" class="form-control" placeholder="Enter Encounter ID" required>
+                            <button class="btn-navy-action" type="button" id="btnQueryCharges" onclick="fetchEncounterCharges()">
+                                <i class="fa-solid fa-magnifying-glass"></i> Load
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-md-7">
+                        <label class="form-label small fw-bold">Patient Registry ID</label>
+                        <input type="number" id="inputPatientId" name="patientId" class="form-control" placeholder="Input Patient ID" required>
+                    </div>
+                    <div class="col-12 mt-2">
+                        <label class="form-label small fw-bold text-uppercase text-secondary" style="letter-spacing:0.8px; font-size:0.7rem;">Unbilled Treatment Items Preview</label>
+                        <div class="preview-pane p-3" id="chargesContainer">
+                            <div class="text-center text-muted py-4 small font-monospace" id="placeholderText">
+                                <i class="fa-solid fa-hourglass-start d-block mb-2 fs-5"></i>
+                                Supply a target Encounter ID above and click "Load" to verify unbilled line items.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer d-flex justify-content-between align-items-center" style="background:#fafbfc;">
+                    <div class="fw-bold fs-5 ms-2" style="color: #1a2833;">
+                        Total: <span style="color: var(--ijdes-orange);" id="runningTotalSum">₹0.00</span>
+                    </div>
+                    <button type="submit" class="btn-orange-action px-4 py-2" id="btnSubmitInvoice" disabled>
+                        <i class="fa-solid fa-file-signature me-1"></i> Generate Statement
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Payment Modal -->
+    <div class="modal fade" id="paymentModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+             <form th:action="@{/ui/billing/payment}" method="post" class="modal-content">
+                  <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                <div class="modal-header" style="background: var(--ijdes-navy-dark); color: #fff;"><h5 class="modal-title fw-bold">Process Transaction Payment</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body row g-3">
+                    <div class="col-md-6"><label class="form-label small fw-bold">Target Invoice ID</label><input type="number" name="invoiceId" class="form-control" required></div>
+                    <div class="col-md-6"><label class="form-label small fw-bold">Payment Amount (₹)</label><input type="number" step="0.01" name="amount" class="form-control" required></div>
+                </div>
+                <div class="modal-footer"><button type="submit" class="btn-orange-action w-100 py-2">Post Transaction Update</button></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Claim Modal -->
+    <div class="modal fade" id="claimModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+             <form th:action="@{/ui/billing/claim/submit}" method="post" class="modal-content">
+                  <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                <div class="modal-header" style="background: var(--ijdes-navy-dark); color: #fff;"><h5 class="modal-title fw-bold">Launch Insurance Claim</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body row g-3">
+                    <div class="col-md-6"><label class="form-label small fw-bold">Target Invoice ID</label><input type="number" id="claimInvoiceId" name="invoiceId" class="form-control" readonly></div>
+                    <div class="col-md-6"><label class="form-label small fw-bold">Payer Carrier Name</label><input type="text" id="claimInsurerName" name="insurerName" class="form-control" required></div>
+                </div>
+                <div class="modal-footer"><button type="submit" class="btn-orange-action w-100 py-2">Transmit Claim</button></div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        async function fetchEncounterCharges() {
+            const encounterId = document.getElementById('inputEncounterId').value;
+            const container = document.getElementById('chargesContainer');
+            const totalLabel = document.getElementById('runningTotalSum');
+            const submitBtn = document.getElementById('btnSubmitInvoice');
+            const patientInput = document.getElementById('inputPatientId');
+
+            if (!encounterId) { alert("Please provide a valid Encounter ID."); return; }
+
+            container.innerHTML = `<div class="text-center py-4 text-muted small font-monospace"><div class="spinner-border spinner-border-sm me-2" role="status"></div>Loading...</div>`;
+            submitBtn.disabled = true;
+            totalLabel.innerText = "₹0.00";
+
+            try {
+                const response = await fetch(`/api/billing/setup-preview/${encounterId}`);
+                if (!response.ok) throw new Error("Not found");
+                const data = await response.json();
+                const charges = data.charges || [];
+                const patientId = data.patientId;
+                if (patientId && patientInput) patientInput.value = patientId;
+
+                if (!charges || charges.length === 0) {
+                    container.innerHTML = `<div class="text-center text-danger py-4 small font-monospace"><i class="fa-solid fa-triangle-exclamation d-block mb-2 fs-5"></i>No unbilled items for Encounter #${encounterId}.</div>`;
+                    return;
+                }
+
+                let htmlRows = '', grandTotal = 0;
+                charges.forEach(item => {
+                    const amt = parseFloat(item.amount || 0);
+                    grandTotal += amt;
+                    htmlRows += `<div class="d-flex justify-content-between align-items-center charge-item-row"><div><span class="badge font-monospace me-2" style="background:var(--ijdes-navy-dark);color:#fff;">${item.code || 'SVC'}</span><span class="fw-medium">${item.description || 'Medical Item'}</span></div><div class="fw-bold font-monospace">₹${amt.toFixed(2)}</div></div>`;
+                });
+                container.innerHTML = htmlRows;
+                totalLabel.innerText = `₹${grandTotal.toFixed(2)}`;
+                submitBtn.disabled = false;
+            } catch (err) {
+                container.innerHTML = `<div class="text-center text-warning py-4 small font-monospace"><i class="fa-solid fa-circle-info d-block mb-2 fs-5"></i>No unbilled items for Encounter #${encounterId}.</div>`;
+            }
+        }
+
+        function populateClaimModal(button) {
+            document.getElementById('claimInvoiceId').value = button.getAttribute('data-invoice-id');
+            document.getElementById('claimInsurerName').value = button.getAttribute('data-insurer-name');
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

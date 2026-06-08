@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>IJDES Gateway | Provision Staff Account</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght=300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --ijdes-navy-dark: #0c1a24;
+            --ijdes-navy-hover: #152936;
+            --ijdes-orange: #ff7a32;
+            --ijdes-bg: #f3f7f9;
+            --sidebar-width: 260px;
+            --card-shadow: 0 4px 20px rgba(120, 140, 160, 0.06);
+        }
+        body { background-color: var(--ijdes-bg); font-family: 'Plus Jakarta Sans', sans-serif; color: #2c3a47; overflow-x: hidden; min-height: 100vh; }
+
+        .app-sidebar { width: var(--sidebar-width); background-color: var(--ijdes-navy-dark); color: #ffffff; flex-shrink: 0; display: flex; flex-direction: column; justify-content: space-between; height: 100vh; position: fixed; top: 0; left: 0; z-index: 1020; border-right: 1px solid rgba(255,255,255,0.05); }
+        .sidebar-brand-section { padding: 24px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid rgba(255,255,255,0.04); }
+        .brand-logo-text { font-weight: 800; font-size: 1.15rem; color: #ffffff; text-transform: uppercase; letter-spacing: 0.5px; }
+        .brand-logo-text span { color: var(--ijdes-orange); }
+        .sidebar-menu-heading { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 1.2px; color: #435b6c; padding: 24px 24px 8px 24px; font-weight: 700; }
+        .sidebar-nav-link { display: flex; align-items: center; padding: 12px 24px; color: #92a7b6; text-decoration: none; font-size: 0.88rem; font-weight: 600; transition: all 0.2s ease; }
+        .sidebar-nav-link:hover { background-color: var(--ijdes-navy-hover); color: #ffffff; }
+        .sidebar-nav-link.active { background-color: #112533; color: #ffffff; border-left: 4px solid var(--ijdes-orange); padding-left: 20px; }
+        .sidebar-nav-link i { width: 20px; margin-right: 10px; font-size: 0.95rem; opacity: 0.8; }
+        .logout-btn { background: transparent; border: none; color: #ff6b6b; font-size: 0.85rem; font-weight: 600; display: flex; align-items: center; gap: 8px; width: 100%; padding: 20px 24px; border-top: 1px solid rgba(255,255,255,0.04); text-decoration: none; transition: all 0.2s; cursor: pointer; }
+        .logout-btn:hover { background: rgba(255, 107, 107, 0.06); color: #ff6b6b; }
+        
+        /* Central Workspace Area Layout Framework */
+        .workspace-viewport { margin-left: var(--sidebar-width); padding: 32px; min-height: 100vh; }
+        
+        /* Premium Form Content Container Card */
+        .form-content-card { 
+            max-width: 680px;
+            background: #ffffff;
+            border: 1px solid rgba(220,228,235,0.7); 
+            border-radius: 18px; 
+            padding: 36px; 
+            box-shadow: var(--card-shadow);
+        }
+        
+        .form-control-custom {
+            border: 1px solid #cbd5e1;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .form-control-custom:focus {
+            border-color: var(--ijdes-navy-dark);
+            box-shadow: 0 0 0 3px rgba(12, 26, 36, 0.1);
+            outline: none;
+        }
+
+        /* Suppress browser native password utility eyes */
+        input::-ms-reveal,
+        input::-ms-clear {
+            display: none !important;
+            width: 0 !important;
+            height: 0 !important;
+        }
+        input::-webkit-contacts-auto-fill-button,
+        input::-webkit-credentials-auto-fill-button {
+            visibility: hidden;
+            display: none !important;
+            pointer-events: none;
+        }
+        
+        .password-toggle-addon {
+            background: #ffffff !important;
+            border: 1px solid #cbd5e1;
+            border-left: none !important;
+            border-top-right-radius: 10px !important;
+            border-bottom-right-radius: 10px !important;
+            color: #64748b;
+            padding: 0 20px;
+            transition: all 0.2s;
+        }
+        .password-toggle-addon:hover {
+            color: var(--ijdes-navy-dark);
+        }
+        
+        .btn-submit-custom {
+            background-color: var(--ijdes-orange);
+            color: white;
+            font-weight: 700;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 10px;
+            transition: all 0.2s;
+        }
+        .btn-submit-custom:hover {
+            background-color: #e06323;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+    <div th:replace="_admin-sidebar :: adminSidebar('register-role')"></div>
+
+    <div class="workspace-viewport">
+        <div class="form-content-card mx-auto">
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <div class="rounded-3 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px; background-color: rgba(15, 76, 92, 0.1); color: var(--hospital-primary);">
+                    <i class="fa-solid fa-user-plus fa-lg"></i>
+                </div>
+                <div>
+                    <h3 class="fw-extrabold m-0" style="font-weight: 800; color: var(--hospital-dark);">Create Staff Profile Account</h3>
+                    <p class="text-secondary m-0 small fw-medium">Assign secure operational credentials and module mapping scopes.</p>
+                </div>
+            </div>
+
+            <div th:if="${error}" class="alert alert-danger p-3 small rounded-3 border-0" style="background-color: #fef2f2; color: #991b1b;" th:text="${error}">Error details</div>
+
+            <form th:action="@{/admin/register-role}" th:object="${user}" method="post">
+                <div class="mb-3">
+                    <label class="form-label small fw-bold text-slate-700">Staff Full Name</label>
+                    <input type="text" th:field="*{fullName}" class="form-control form-control-custom" required placeholder="Dr. Sarah Jenkins">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-bold text-slate-700">Email Address</label>
+                    <input type="email" th:field="*{email}" class="form-control form-control-custom" required placeholder="sjenkins@clinic.com">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-bold text-slate-700">User Account Username</label>
+                    <input type="text" th:field="*{username}" class="form-control form-control-custom" required placeholder="sjenkins_pro">
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label small fw-bold text-slate-700">Secure Access Token Password</label>
+                    <div class="input-group">
+                        <input type="password" th:field="*{password}" id="securePasswordInput" class="form-control form-control-custom" required placeholder="••••••••" style="border-top-right-radius: 0; border-bottom-right-radius: 0; border-right: none;">
+                        <button class="btn password-toggle-addon d-flex align-items-center justify-content-center" type="button" id="toggleSecurePasswordBtn">
+                            <i class="fa-solid fa-eye" id="secureEyeIcon"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <label class="form-label small fw-bold text-slate-700">Assigned Operational Module Role</label>
+                    <select th:field="*{role}" class="form-select form-control-custom" style="background-position: right 12px center;" required>
+                        <option value="ROLE_ADMIN">Administrator Panel (Admin)</option>
+                        <option value="ROLE_RECEPTIONIST">Front Desk Module (Receptionist)</option>
+                        <option value="ROLE_PHYSICIAN">Clinical EMR Module (Physician)</option>
+                        <option value="ROLE_NURSE">Triage Care Desk (Nurse)</option>
+                        <option value="ROLE_BILLING_CLERK">Financial Claims Ledger (Billing Clerk)</option>
+                        <option value="ROLE_PHARMACIST">Prescriptions Stock Desk (Pharmacist)</option>
+                    </select>
+                </div>
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <button type="submit" class="btn btn-submit-custom w-100">Provision Account Profile</button>
+                    </div>
+                    <div class="col-sm-6">
+                        <a href="/admin/dashboard" class="btn btn-outline-secondary w-100 fw-bold py-2.5 rounded-10" style="border-radius: 10px;">Cancel</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const passwordInput = document.getElementById("securePasswordInput");
+            const toggleBtn = document.getElementById("toggleSecurePasswordBtn");
+            const eyeIcon = document.getElementById("secureEyeIcon");
+
+            if (toggleBtn && passwordInput && eyeIcon) {
+                toggleBtn.addEventListener("click", function(event) {
+                    event.preventDefault();
+                    
+                    const isPassword = passwordInput.getAttribute("type") === "password";
+                    passwordInput.setAttribute("type", isPassword ? "text" : "password");
+                    
+                    if (isPassword) {
+                        eyeIcon.classList.remove("fa-eye");
+                        eyeIcon.classList.add("fa-eye-slash");
+                        toggleBtn.style.color = "var(--hospital-secondary, #e36414)";
+                    } else {
+                        eyeIcon.classList.remove("fa-eye-slash");
+                        eyeIcon.classList.add("fa-eye");
+                        toggleBtn.style.color = "#64748b";
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

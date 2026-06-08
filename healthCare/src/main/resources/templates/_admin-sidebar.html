@@ -1,0 +1,41 @@
+<div th:fragment="adminSidebar(activePage)" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+    <aside class="app-sidebar">
+        <div class="d-flex flex-column w-100">
+            <div class="sidebar-brand-section">
+                <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ff7a32' width='24' height='24'><path d='M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z'/></svg>" alt="logo">
+                <div class="brand-logo-text"><span>IJDES</span> CLINICAL SYSTEM</div>
+            </div>
+            <th:block sec:authorize="hasRole('ADMIN')">
+                <div class="sidebar-menu-heading">Core Intelligence</div>
+                <a href="/admin/dashboard" class="sidebar-nav-link" th:classappend="${activePage} == 'dashboard' ? 'active'">
+                    <i class="fa-solid fa-chart-pie"></i> Dashboard Overview
+                </a>
+                <a href="/admin/register-role" class="sidebar-nav-link" th:classappend="${activePage} == 'register-role' ? 'active'">
+                    <i class="fa-solid fa-user-plus"></i> Register Staff Profile
+                </a>
+                <a href="/admin/provider-emr" class="sidebar-nav-link" th:classappend="${activePage} == 'provider-emr' ? 'active'">
+                    <i class="fa-solid fa-user-doctor"></i> Provider EMR Viewport
+                </a>
+
+                <div class="sidebar-menu-heading">Clinical Operations</div>
+                <a href="/admin/patient-roster" class="sidebar-nav-link" th:classappend="${activePage} == 'patient-roster' ? 'active'">
+                    <i class="fa-solid fa-user-injured"></i> Patient Roster
+                </a>
+                <a href="/ui/appointments" class="sidebar-nav-link" th:classappend="${activePage} == 'appointments' ? 'active'">
+                    <i class="fa-solid fa-calendar-check"></i> Scheduling Desk
+                </a>
+            </th:block>
+
+            <div class="sidebar-menu-heading">Logistics & Finance</div>
+            <a href="/ui/billing" class="sidebar-nav-link" th:classappend="${activePage} == 'billing' ? 'active'">
+                <i class="fa-solid fa-file-invoice-dollar"></i> Billing & Claims
+            </a>
+            <a href="/admin/pharmacy-summary" sec:authorize="hasRole('ADMIN')" class="sidebar-nav-link" th:classappend="${activePage} == 'pharmacy' ? 'active'">
+                <i class="fa-solid fa-prescription-bottle-medical"></i> Pharmacy Stock
+            </a>
+        </div>
+        <form th:action="@{/logout}" method="post" class="m-0 w-100">
+            <button type="submit" class="logout-btn"><i class="fas fa-power-off"></i> Logout</button>
+        </form>
+    </aside>
+</div>

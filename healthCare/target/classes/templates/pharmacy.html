@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IJDES Gateway | Pharmacy Inventory System</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght=300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root { 
+            --ijdes-navy-dark: #0c1a24; 
+            --ijdes-navy-hover: #152936;
+            --ijdes-orange: #ff7a32;
+            --ijdes-bg: #f3f7f9;
+            --card-shadow: 0 4px 20px rgba(120, 140, 160, 0.06);
+            --font-display: 'Plus Jakarta Sans', sans-serif;
+        }
+        body { 
+            font-family: var(--font-display); 
+            background: var(--ijdes-bg);
+            color: #2c3a47; 
+            min-height: 100vh; 
+        }
+        .sidebar-dock { 
+            width: 260px; height: 100vh; position: fixed; top: 0; left: 0; 
+            background-color: var(--ijdes-navy-dark);
+            color: #92a7b6; border-right: 1px solid rgba(255, 255, 255, 0.05); z-index: 100;
+            display: flex; flex-direction: column; justify-content: space-between;
+        }
+        .sidebar-brand { 
+            padding: 24px; font-size: 1.15rem; font-weight: 800; color: #ffffff; 
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04); display: flex; align-items: center; gap: 10px; 
+        }
+        .sidebar-brand span { color: var(--ijdes-orange); }
+        .nav-section-title { font-size: 0.725rem; font-weight: 700; text-transform: uppercase; color: #4b6a71; padding: 20px 24px 8px; letter-spacing: 0.08em; }
+        .nav-menu-link { display: flex; align-items: center; gap: 12px; padding: 12px 24px; color: #9ed0db; font-weight: 600; font-size: 0.9rem; text-decoration: none; border-left: 4px solid transparent; }
+        .nav-menu-link i { width: 20px; text-align: center; font-size: 1rem; color: #528c99; }
+        .nav-menu-link:hover, .nav-menu-link.active { color: #ffffff; background-color: rgba(15, 76, 92, 0.4); border-left-color: var(--ijdes-orange); }
+        
+        .workspace-viewport { margin-left: 260px; padding: 32px; min-height: 100vh; }
+        .admin-header-panel { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 24px 32px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02); }
+        .metric-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 20px; display: flex; align-items: center; gap: 16px; position: relative; }
+        .timeline-wrapper-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 28px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.01); }
+        
+        .pharmacy-table th { font-size: 0.72rem; text-transform: uppercase; color: #64748b; letter-spacing: 0.05em; padding: 12px 16px; background-color: #f8fafc; }
+        .pharmacy-table td { padding: 16px; font-size: 0.875rem; color: #334155; }
+        
+        .search-container .input-group {
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            transition: all 0.2s ease-in-out;
+            background: #ffffff;
+        }
+        .search-container .input-group:focus-within {
+            border-color: var(--ijdes-navy-dark);
+            box-shadow: 0 0 0 3px rgba(15, 76, 92, 0.15);
+        }
+        .search-container input:focus {
+            box-shadow: none;
+        }
+
+        .low-stock-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            width: 100%;
+            background: #ffffff;
+            border: 1px solid #fecaca;
+            border-radius: 12px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            z-index: 50;
+            max-height: 250px;
+            overflow-y: auto;
+            display: none; 
+            margin-top: 8px;
+        }
+        
+        .low-stock-dropdown.show {
+            display: block;
+        }
+
+        .low-stock-item {
+            padding: 10px 16px;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.85rem;
+        }
+        .low-stock-item:last-child {
+            border-bottom: none;
+        }
+        .chevron-icon {
+            transition: transform 0.2s ease;
+        }
+        .chevron-icon.rotate {
+            transform: rotate(180deg);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar-dock">
+        <div class="sidebar-brand">
+            <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ff7a32' width='24' height='24'><path d='M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z'/></svg>" alt="logo">
+            <div><span>IJDES</span> CLINICAL SYSTEM</div>
+        </div>
+        <div class="nav-section-title">Logistics Management</div>
+        <div class="nav-menu-list">
+            <a th:href="@{/ui/pharmacy/prescriptions}" class="nav-menu-link"><i class="fa-solid fa-prescription"></i> Prescriptions</a>
+            <a th:href="@{/ui/pharmacy}" class="nav-menu-link active"><i class="fa-solid fa-boxes-stacked"></i> Pharmacy Inventory</a>
+        </div>
+        <div style="flex-grow: 1;"></div>
+        <form th:action="@{/logout}" method="post" class="m-0 w-100 mt-auto">
+            <button type="submit" class="logout-btn" style="background: transparent; border: none; color: #ff6b6b; font-size: 0.85rem; font-weight: 600; display: flex; align-items: center; gap: 8px; width: 100%; padding: 20px 24px; border-top: 1px solid rgba(255,255,255,0.04); text-decoration: none; cursor: pointer;">
+                <i class="fas fa-power-off"></i> Logout
+            </button>
+        </form>
+    </div>
+
+    <div class="workspace-viewport">
+        
+        <div class="admin-header-panel d-flex flex-wrap justify-content-between align-items-center gap-4 mb-4">
+            <div class="d-flex align-items-center gap-3">
+                <div class="p-3 rounded-3" style="background-color: rgba(15, 76, 92, 0.06); color: var(--ijdes-navy-dark);">
+                    <i class="fa-solid fa-prescription-bottle-medical fa-xl"></i>
+                </div>
+                <div>
+                    <h1 class="mb-0" style="font-size: 1.65rem; font-weight: 800; color: var(--ijdes-navy-dark);">Pharmacy Hub</h1>
+                    <p class="text-secondary m-0 small fw-medium mt-1">Formulary management and inventory tracking controls.</p>
+                </div>
+            </div>
+            <div>
+                <button class="btn text-white fw-bold px-4 py-2" style="background-color: var(--ijdes-navy-dark); border-radius: 12px;" data-bs-toggle="modal" data-bs-target="#addMedicationModal">
+                    <i class="fa-solid fa-plus me-2"></i>New Formulary Entry
+                </button>
+            </div>
+        </div>
+
+        <div th:if="${successMessage}" class="alert alert-success rounded-3 mb-4" th:text="${successMessage}"></div>
+        <div th:if="${errorMessage}" class="alert alert-danger rounded-3 mb-4" th:text="${errorMessage}"></div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-md-6">
+                <div class="metric-card border-danger shadow-sm bg-white" id="lowStockCard" style="cursor: pointer; user-select: none;">
+                    <div class="p-3 rounded-3 bg-danger bg-opacity-10 text-danger"><i class="fa-solid fa-triangle-exclamation fa-lg"></i></div>
+                    <div class="flex-grow-1">
+                        <h6 class="text-muted small uppercase fw-bold mb-1">Critical Low Stock Warning</h6>
+                        <h3 class="mb-0 fw-extrabold text-danger" th:text="${lowStockCount != null ? lowStockCount : 0}">0</h3>
+                    </div>
+                    <div class="text-muted small pe-2">
+                        <i class="fa-solid fa-chevron-down chevron-icon" id="chevronIcon"></i>
+                    </div>
+
+                    <div class="low-stock-dropdown" id="lowStockDropdown">
+                        <div class="bg-danger bg-opacity-10 text-danger px-3 py-2 fw-bold small border-bottom border-danger border-opacity-10">
+                            <i class="fa-solid fa-boxes-stacked me-1"></i> Low Stock Item Details
+                        </div>
+                        <div th:if="${#lists.isEmpty(lowStockMedicines)}" class="p-3 text-muted text-center small">
+                            All medicines have healthy stock baselines.
+                        </div>
+                        <div th:each="med : ${lowStockMedicines}" class="low-stock-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="fw-bold text-dark" th:text="${med.name}">Item Name</span>
+                                <small class="text-muted d-block" th:text="${med.ndcCode}">Ndc Code</small>
+                            </div>
+                            <span class="badge bg-danger rounded-pill fw-bold" th:text="${stockMap.get(med.medicationId).quantityOnHand + ' Left'}">0 Left</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="metric-card shadow-sm bg-white">
+                    <div class="p-3 rounded-3 bg-success bg-opacity-10 text-success"><i class="fa-solid fa-capsules fa-lg"></i></div>
+                    <div>
+                        <h6 class="text-muted small uppercase fw-bold mb-1">Total Registered Items</h6>
+                        <h3 class="mb-0 fw-extrabold text-dark" th:text="${medications != null ? #lists.size(medications) : 0}">0</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+        <div class="timeline-wrapper-card shadow-sm">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                <h5 class="fw-bold text-secondary m-0"><i class="fa-solid fa-boxes-stacked me-2"></i>Medication Master Stock Ledger</h5>
+                
+                <div class="search-container style-input" style="max-width: 380px; width: 100%;">
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-0 text-muted pe-1">
+                            <i class="fa-solid fa-magnifying-glass fs-6"></i>
+                        </span>
+                        <input type="text" id="tableSearchInput" class="form-control border-0 py-2 small" placeholder="Search by name, ID, or NDC...">
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table align-middle pharmacy-table m-0">
+                    <thead>
+                        <tr>
+                            <th>Medication Info</th>
+                            <th>NDC Registry Code</th>
+                            <th>Quantity On Hand</th>
+                            <th>Unit Pricing</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventoryTableBody">
+                        <tr th:each="med : ${medications}" th:if="${med != null}" 
+                            th:data-search-name="${#strings.toLowerCase(med.name)}" 
+                            th:data-search-id="${med.medicationId} + ' ' + ${#strings.toLowerCase(med.ndcCode)}">
+                            <td>
+                                <div class="fw-bold text-dark mb-0" th:text="${med.name != null ? med.name : 'Unknown Item'}">Amoxicillin</div>
+                                <span class="text-muted small" th:text="${(med.strength != null ? med.strength : 'N/A') + ' | ' + (med.form != null ? med.form : 'N/A')}">500mg | Capsule</span>
+                            </td>
+                            <td class="font-monospace text-secondary fw-semibold" th:text="${med.ndcCode != null ? med.ndcCode : 'N/A'}">0006-0746-61</td>
+                            <td>
+                                <div th:if="${stockMap != null}" th:with="stock=${stockMap.get(med.medicationId)}">
+                                    <div th:if="${stock != null}">
+                                        <span th:text="${stock.quantityOnHand != null ? stock.quantityOnHand : '0'}" class="fw-bold text-dark">100</span>
+                                        <small class="text-muted d-block" th:text="'Min Alert: ' + (${stock.reorderLevel != null ? stock.reorderLevel : '20.00'})">Min: 20</small>
+                                    </div>
+                                    <span th:if="${stock == null}" class="text-warning small fw-bold"><i class="fa-solid fa-triangle-exclamation"></i> Stock Unit Missing</span>
+                                </div>
+                            </td>
+                            <td class="fw-bold text-dark" th:text="${med.unitPrice != null ? '$' + med.unitPrice : '$0.00'}">$0.00</td>
+                            <td class="text-end">
+                                <div th:if="${stockMap != null}" th:with="stock=${stockMap.get(med.medicationId)}">
+									<div th:if="${stock != null}" class="d-flex justify-content-end gap-2">
+									    <button class="btn btn-sm btn-outline-primary fw-bold" 
+									            th:data-stock-id="${stock.stockId}"
+									            th:data-med-name="${med.name}"
+									            onclick="showDispenseModal(this)">
+									        <i class="fa-solid fa-hand-holding-medical me-1"></i> Dispense
+									    </button>
+									    
+									    <button class="btn btn-sm btn-outline-warning fw-bold text-dark" 
+									            th:data-stock-id="${stock.stockId}"
+									            th:data-med-name="${med.name}"
+									            onclick="showRestockModal(this)">
+									        <i class="fa-solid fa-arrow-up-from-bracket me-1"></i> Restock
+									    </button>
+									</div>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr id="emptyStateRow" th:if="${medications == null or #lists.isEmpty(medications)}">
+                            <td colspan="5" class="text-center py-4 text-muted">No active pharmacy entries found in the inventory database.</td>
+                        </tr>
+                        <tr id="noResultsRow" style="display: none;">
+                            <td colspan="5" class="text-center py-4 text-muted fw-medium"><i class="fa-solid fa-magnifying-glass-blur me-2"></i>No matching records correspond to your criteria.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="addMedicationModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border-radius: 16px;">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold text-dark"><i class="fa-solid fa-capsules text-primary me-2"></i>Add Asset Entry</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form th:action="@{/ui/pharmacy/add-medication}" method="POST">
+                    <div class="modal-body p-4">
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-secondary">Medication Generic Brand Name</label>
+                            <input type="text" name="name" class="form-control" required placeholder="e.g., Lipitor">
+                        </div>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-secondary">NDC Identifier Code</label>
+                                <input type="text" name="ndcCode" class="form-control" required placeholder="e.g., 0006-0746-61">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-secondary">Strength Spec</label>
+                                <input type="text" name="strength" class="form-control" required placeholder="e.g., 20mg">
+                            </div>
+                        </div>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-secondary">Form Type</label>
+                                <input type="text" name="form" class="form-control" required placeholder="e.g., Tablet">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-secondary">Unit Base Price ($)</label>
+                                <input type="number" step="0.01" name="unitPrice" class="form-control" required placeholder="0.00">
+                            </div>
+                        </div>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-secondary">Initial Stock Allotment Quantity</label>
+                                <input type="number" name="initialStock" class="form-control" required value="0" min="0">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-secondary">Minimum Alert Threshold Level</label>
+                                <input type="number" name="reorderLevel" class="form-control" required value="20" min="0">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer bg-light p-3">
+                        <button type="button" class="btn btn-secondary fw-semibold" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn text-white fw-bold" style="background-color: var(--ijdes-navy-dark);">Save Asset Profile</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="dispenseModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content" style="border-radius: 16px;">
+                <form id="dispenseForm" method="POST">
+                    <div class="modal-body p-4 text-center">
+                        <i class="fa-solid fa-hand-holding-medical text-primary fs-1 mb-3"></i>
+                        <h5 class="fw-bold text-dark mb-1">Dispense Units</h5>
+                        <p id="dispenseMedName" class="text-secondary small mb-3">Medication Target</p>
+                        <div class="mb-3 text-start">
+                            <label class="form-label small fw-bold text-secondary">Release Deduction Quantity</label>
+                            <input type="number" name="quantity" class="form-control text-center font-monospace fs-4 fw-bold" value="1" min="1" required>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn text-white fw-bold" style="background-color: var(--ijdes-navy-dark);">Confirm Deduction</button>
+                            <button type="button" class="btn btn-light text-muted small" data-bs-dismiss="modal">Dismiss</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="restockModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content" style="border-radius: 16px;">
+                <form id="restockForm" method="POST">
+                    <div class="modal-body p-4 text-center">
+                        <i class="fa-solid fa-arrow-up-from-bracket text-warning fs-1 mb-3"></i>
+                        <h5 class="fw-bold text-dark mb-1">Restock Order</h5>
+                        <p id="restockMedName" class="text-secondary small mb-3">Medication Target</p>
+                        <div class="mb-3 text-start">
+                            <label class="form-label small fw-bold text-secondary">Inbound Receipt Batch Size</label>
+                            <input type="number" name="reorderQty" class="form-control text-center font-monospace fs-4 fw-bold" value="100" min="1" required>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-warning fw-bold text-dark">Commit Addition</button>
+                            <button type="button" class="btn btn-light text-muted small" data-bs-dismiss="modal">Dismiss</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+	<script>
+
+
+        document.getElementById('lowStockCard').addEventListener('click', function(e) {
+            if(e.target.closest('#lowStockDropdown')) return;
+            const dropdown = document.getElementById('lowStockDropdown');
+            const icon = document.getElementById('chevronIcon');
+            dropdown.classList.toggle('show');
+            icon.classList.toggle('rotate');
+        });
+
+        document.addEventListener('click', function(e) {
+            if (!document.getElementById('lowStockCard').contains(e.target)) {
+                document.getElementById('lowStockDropdown').classList.remove('show');
+                document.getElementById('chevronIcon').classList.remove('rotate');
+            }
+        });
+
+        document.getElementById('tableSearchInput').addEventListener('input', function(e) {
+            const keyword = e.target.value.toLowerCase().trim();
+            const rows = document.querySelectorAll('#inventoryTableBody tr:not(#noResultsRow):not(#emptyStateRow)');
+            let visibleCount = 0;
+
+            rows.forEach(row => {
+                const nameAttr = row.getAttribute('data-search-name') || '';
+                const idAttr = row.getAttribute('data-search-id') || '';
+                if (nameAttr.includes(keyword) || idAttr.includes(keyword)) {
+                    row.style.display = '';
+                    visibleCount++;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+
+            const noResultsRow = document.getElementById('noResultsRow');
+            if (noResultsRow) {
+                noResultsRow.style.display = (visibleCount === 0 && rows.length > 0) ? '' : 'none';
+            }
+        });
+
+	    function showDispenseModal(button) {
+	        const stockId = button.getAttribute('data-stock-id');
+	        const name = button.getAttribute('data-med-name');
+	        document.getElementById('dispenseMedName').innerText = name;
+	        document.getElementById('dispenseForm').action = '/ui/pharmacy/dispense/' + stockId;
+	        new bootstrap.Modal(document.getElementById('dispenseModal')).show();
+	    }
+
+	    function showRestockModal(button) {
+	        const stockId = button.getAttribute('data-stock-id');
+	        const name = button.getAttribute('data-med-name');
+	        document.getElementById('restockMedName').innerText = name;
+	        document.getElementById('restockForm').action = '/ui/pharmacy/restock/' + stockId;
+	        new bootstrap.Modal(document.getElementById('restockModal')).show();
+	    }
+	</script>
+</body>
+</html>

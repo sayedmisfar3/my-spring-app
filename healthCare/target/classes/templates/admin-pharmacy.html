@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IJDES Gateway | Pharmacy Stock Workspace</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --ijdes-navy-dark: #0c1a24;
+            --ijdes-navy-hover: #152936;
+            --ijdes-orange: #ff7a32;
+            --ijdes-bg: #f3f7f9;
+            --sidebar-width: 260px;
+            --card-shadow: 0 4px 20px rgba(120, 140, 160, 0.06);
+        }
+        body { background-color: var(--ijdes-bg); font-family: 'Plus Jakarta Sans', sans-serif; color: #2c3a47; overflow-x: hidden; min-height: 100vh; }
+
+        .app-sidebar { width: var(--sidebar-width); background-color: var(--ijdes-navy-dark); color: #ffffff; flex-shrink: 0; display: flex; flex-direction: column; justify-content: space-between; height: 100vh; position: fixed; top: 0; left: 0; z-index: 1020; border-right: 1px solid rgba(255,255,255,0.05); }
+        .sidebar-brand-section { padding: 24px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid rgba(255,255,255,0.04); }
+        .brand-logo-text { font-weight: 800; font-size: 1.15rem; color: #ffffff; text-transform: uppercase; letter-spacing: 0.5px; }
+        .brand-logo-text span { color: var(--ijdes-orange); }
+        .sidebar-menu-heading { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 1.2px; color: #435b6c; padding: 24px 24px 8px 24px; font-weight: 700; }
+        .sidebar-nav-link { display: flex; align-items: center; padding: 12px 24px; color: #92a7b6; text-decoration: none; font-size: 0.88rem; font-weight: 600; transition: all 0.2s ease; }
+        .sidebar-nav-link:hover { background-color: var(--ijdes-navy-hover); color: #ffffff; }
+        .sidebar-nav-link.active { background-color: #112533; color: #ffffff; border-left: 4px solid var(--ijdes-orange); padding-left: 20px; }
+        .sidebar-nav-link i { width: 20px; margin-right: 10px; font-size: 0.95rem; opacity: 0.8; }
+        .logout-btn { background: transparent; border: none; color: #ff6b6b; font-size: 0.85rem; font-weight: 600; display: flex; align-items: center; gap: 8px; width: 100%; padding: 20px 24px; border-top: 1px solid rgba(255,255,255,0.04); text-decoration: none; transition: all 0.2s; cursor: pointer; }
+        .logout-btn:hover { background: rgba(255, 107, 107, 0.06); color: #ff6b6b; }
+
+        .workspace-viewport { margin-left: var(--sidebar-width); padding: 32px; min-height: 100vh; }
+        
+        .admin-header-panel { background: #ffffff; border: 1px solid rgba(220,228,235,0.6); border-radius: 16px; padding: 24px 32px; box-shadow: var(--card-shadow); display: flex; align-items: center; justify-content: space-between; }
+        .header-icon-box { width: 44px; height: 44px; background-color: #f0f5f9; color: #2a75a9; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        
+        .content-box-card { background: #ffffff; border: 1px solid rgba(220,228,235,0.7); border-radius: 18px; padding: 28px; box-shadow: var(--card-shadow); }
+        .content-box-title { font-size: 1.05rem; font-weight: 700; color: #1a2833; margin-bottom: 24px; display: flex; align-items: center; gap: 10px; }
+        .content-box-title i { color: var(--ijdes-orange) !important; }
+        
+        .table-responsive::-webkit-scrollbar { height: 6px; width: 6px; }
+        .table-responsive::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    </style>
+</head>
+<body>
+    <div th:replace="_admin-sidebar :: adminSidebar('pharmacy')"></div>
+
+    <div class="workspace-viewport">
+        
+        <div class="admin-header-panel mb-5">
+            <div class="d-flex align-items-center gap-3">
+                <div class="header-icon-box">
+                    <i class="fa-solid fa-prescription-bottle-medical fa-lg"></i>
+                </div>
+                <div>
+                    <h1 class="mb-0" style="font-size: 1.65rem; font-weight: 800; color: var(--hospital-dark); letter-spacing: -0.02em;">Pharmacy Inventory Ledger</h1>
+                </div>
+            </div>
+            <div>
+                <a href="/admin/dashboard" class="btn btn-sm btn-outline-secondary rounded-pill px-3 fw-bold">
+                    <i class="fa-solid fa-arrow-left me-1 small"></i> Dashboard
+                </a>
+            </div>
+        </div>
+
+        <div class="content-box-card mb-5">
+            <div class="content-box-title"><i class="fa-solid fa-boxes-stacked"></i> Active Stock Directory</div>
+            
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr class="table-light text-secondary small" style="--bs-table-bg: #f8fafc;">
+                            <th class="py-3">Medication Name & Spec</th>
+                            <th class="py-3">NDC Code Identifier</th>
+                            <th class="py-3">Available On Hand</th>
+                            <th class="py-3 text-end">Stock Metrics Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="med : ${medications}">
+                            <td>
+                                <span class="fw-bold text-slate-800 d-block" th:text="${med.name}">Item Name</span>
+                                <small class="text-muted" th:text="${med.strength + ' | ' + med.form}">Specs</small>
+                            </td>
+                            <td class="font-monospace text-secondary small" th:text="${med.ndcCode}">Code</td>
+                            <td>
+                                <div th:with="stock=${stockMap.get(med.medicationId)}">
+                                    <span th:text="${stock != null ? stock.quantityOnHand : '0'}" class="fw-bold text-dark">0</span>
+                                    <small class="text-muted d-block small" style="font-size: 0.75rem;" th:text="'(Min Line: ' + ${stock != null ? stock.reorderLevel : '20'} + ')'"></small>
+                                </div>
+                            </td>
+                            <td class="text-end">
+                                <div th:with="stock=${stockMap.get(med.medicationId)}">
+                                    <div th:if="${stock != null}">
+                                        <span th:if="${stock.quantityOnHand <= stock.reorderLevel}" 
+                                              class="badge bg-danger bg-opacity-10 text-danger rounded-pill px-3 py-1 fw-bold small">NEEDS RESTOCK</span>
+                                        <span th:if="${stock.quantityOnHand > stock.reorderLevel}" 
+                                              class="badge bg-success bg-opacity-10 text-success rounded-pill px-3 py-1 fw-bold small">IN STOCK</span>
+                                    </div>
+                                    <div th:if="${stock == null}">
+                                        <span class="badge bg-warning bg-opacity-10 text-warning rounded-pill px-3 py-1 fw-bold small">NEEDS RESTOCK</span>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr th:if="${medications == null or #lists.isEmpty(medications)}">
+                            <td colspan="4" class="text-center py-5 text-muted small fw-medium">
+                                <i class="fa-solid fa-folder-open d-block mb-2 fs-4 text-secondary"></i>No pharmacy asset rows mapped inside core repositories.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

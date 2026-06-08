@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IJDES System | Clinical Triage Form</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --ijdes-navy-dark: #0c1a24;
+            --ijdes-teal: #0d9488;
+            --ijdes-bg: #f3f7f9;
+            --card-shadow: 0 4px 20px rgba(120, 140, 160, 0.06);
+        }
+        body { background-color: var(--ijdes-bg); font-family: 'Plus Jakarta Sans', sans-serif; color: #2c3a47; padding: 40px 20px; }
+        .form-container-card { max-width: 850px; margin: 0 auto; background: #ffffff; border-radius: 18px; box-shadow: var(--card-shadow); border: 1px solid rgba(220, 228, 235, 0.7); overflow: hidden; }
+        .form-header { background-color: var(--ijdes-navy-dark); color: #ffffff; padding: 24px 32px; }
+        .form-body { padding: 32px; }
+        .form-footer { background-color: #fafbfc; padding: 20px 32px; border-top: 1px solid #edf2f6; display: flex; justify-content: space-between; align-items: center; }
+        .section-heading { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.8px; font-weight: 700; border-bottom: 2px solid #f0f3f5; padding-bottom: 8px; margin-bottom: 20px; }
+        .input-group-text { background-color: #f8fafc; color: #64748b; font-weight: 500; font-size: 0.85rem; }
+        .form-control:focus { border-color: var(--ijdes-teal); box-shadow: 0 0 0 3.5px rgba(13, 148, 136, 0.08); }
+        .btn-teal { background-color: var(--ijdes-teal); color: #ffffff; font-weight: 600; padding: 10px 24px; border-radius: 8px; border: none; transition: background 0.2s; }
+        .btn-teal:hover { background-color: #0f766e; color: #ffffff; }
+        .btn-cancel { background-color: #e2e8f0; color: #475569; font-weight: 600; padding: 10px 24px; border-radius: 8px; text-decoration: none; transition: background 0.2s; }
+        .btn-cancel:hover { background-color: #cbd5e1; color: #475569; }
+    </style>
+</head>
+<body>
+
+    <div class="form-container-card">
+        <div class="form-header d-flex align-items-center gap-3">
+            <div style="width: 44px; height: 44px; background: rgba(255,255,255,0.1); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">
+                <i class="fa-solid fa-heartbeat text-info"></i>
+            </div>
+            <div>
+                <h4 class="m-0 fw-bold" style="font-size: 1.25rem; letter-spacing: -0.2px;">Clinical Intake Triage Panel</h4>
+                <p class="m-0 opacity-75" style="font-size: 0.82rem;">Record preliminary vitals data matrix for the current encounter execution context</p>
+            </div>
+        </div>
+
+        <form th:action="@{/nurse/vitals/submit}" method="post">
+            
+            <input type="hidden" name="appointmentId" th:value="${appointmentId}">
+            <input type="hidden" name="patientId" th:value="${patientId}">
+            <input type="hidden" name="providerId" th:value="${providerId}">
+
+            <div class="form-body">
+                
+                <div class="section-heading text-secondary"><i class="fa-solid fa-clipboard-list me-2"></i>Encounter Context Parameters</div>
+                <div class="row g-3 mb-5">
+                    <div class="col-md-4">
+                        <label class="form-label small fw-bold text-muted">Target Appointment Reference ID</label>
+                        <input type="text" class="form-control bg-light font-monospace fw-bold" th:value="${appointmentId}" readonly disabled style="font-size: 0.9rem;">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-bold text-muted">Patient System Tracking ID</label>
+                        <input type="text" class="form-control bg-light font-monospace fw-bold text-primary" th:value="${patientId}" readonly disabled style="font-size: 0.9rem;">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-bold text-muted">Assigned Clinical Practitioner ID</label>
+                        <input type="text" class="form-control bg-light font-monospace fw-bold" th:value="${providerId}" readonly disabled style="font-size: 0.9rem;">
+                    </div>
+                    <div class="col-12 mt-3">
+                        <label class="form-label small fw-bold text-secondary">Chief Complaint / Presenting Symptom Statement</label>
+                        <textarea name="chiefComplaint" class="form-control shadow-none" rows="3" placeholder="State explicit clinical reasons for today's visit parameters directly..." required></textarea>
+                    </div>
+                </div>
+
+                <div class="section-heading text-teal"><i class="fa-solid fa-gauge-high me-2"></i>Patient Vitals Metrics Framework</div>
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <label class="form-label small fw-bold text-secondary">Systolic Blood Pressure</label>
+                        <div class="input-group">
+                            <input type="number" name="systolicBP" class="form-control" placeholder="120" required min="40" max="250">
+                            <span class="input-group-text">mmHg</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-bold text-secondary">Diastolic Blood Pressure</label>
+                        <div class="input-group">
+                            <input type="number" name="diastolicBP" class="form-control" placeholder="80" required min="30" max="150">
+                            <span class="input-group-text">mmHg</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-bold text-secondary">Heart Rate (Pulse Metric)</label>
+                        <div class="input-group">
+                            <input type="number" name="heartRate" class="form-control" placeholder="72" required min="30" max="220">
+                            <span class="input-group-text">bpm</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-bold text-secondary">Core Body Temperature</label>
+                        <div class="input-group">
+                            <input type="number" step="0.1" name="temperature" class="form-control" placeholder="36.6" required min="32" max="45">
+                            <span class="input-group-text">°C</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-bold text-secondary">Peripheral Oxygen Saturation</label>
+                        <div class="input-group">
+                            <input type="number" name="spo2" class="form-control" placeholder="98" required min="50" max="100">
+                            <span class="input-group-text">% SpO2</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-bold text-secondary">Patient Body Mass Weight</label>
+                        <div class="input-group">
+                            <input type="number" step="0.1" name="weightKg" class="form-control" placeholder="70.5" required min="2" max="350">
+                            <span class="input-group-text">kg</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="form-footer">
+                <a th:href="@{/nurse/desk}" class="btn-cancel">Abort Triage Log</a>
+                <button type="submit" class="btn-teal shadow-sm">Commit Record & Complete Check-In</button>
+            </div>
+
+        </form>
+    </div>
+
+</body>
+</html>

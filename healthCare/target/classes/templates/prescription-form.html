@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IJDES Workspace | Prescription Entry</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght=400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --hospital-dark: #0a252c;
+            --hospital-primary: #0f4c5c;
+            --hospital-accent: #e36414;
+            --hospital-light-bg: #f4f9f9;
+        }
+        body { background: var(--hospital-light-bg); font-family: 'Plus Jakarta Sans', sans-serif; color: #334155; }
+        .header-panel {
+            background: linear-gradient(135deg, var(--hospital-dark) 0%, #113842 100%);
+            color: white;
+            padding: 24px 30px;
+            border-bottom: 4px solid var(--hospital-accent);
+        }
+        .form-container { max-width: 800px; margin: 32px auto; background: #fff; border-radius: 16px; box-shadow: 0 4px 20px rgba(120,140,160,0.08); border: 1px solid #e2e8f0; padding: 32px; }
+        .form-label-custom { font-size: 0.82rem; font-weight: 700; color: #475569; text-transform: uppercase; margin-bottom: 8px; letter-spacing: 0.3px; }
+        .form-control-custom { border-radius: 10px; padding: 12px 16px; font-size: 0.95rem; border: 1px solid #cbd5e1; }
+        .form-control-custom:focus { border-color: var(--hospital-primary); box-shadow: 0 0 0 3px rgba(15,76,92,0.08); }
+        .meta-header-title { font-size: 0.75rem; font-weight: 800; color: #64748b; letter-spacing: 0.5px; text-transform: uppercase; }
+        .meta-badge-card { background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 16px; font-weight: 700; color: #1e40af; font-size: 0.95rem; display: flex; align-items: center; }
+        .meta-badge-card i { color: #64748b; margin-right: 10px; }
+        .encounter-style { color: #0d9488 !important; }
+        .btn-orange-submit { background-color: var(--hospital-accent); color: #fff; font-weight: 700; border-radius: 10px; border: none; padding: 12px 28px; transition: all 0.2s; }
+        .btn-orange-submit:hover { background-color: #c8530f; color: #fff; transform: translateY(-1px); }
+        .btn-cancel { background: #f1f5f9; color: #475569; border-radius: 10px; border: 1px solid #cbd5e1; padding: 12px 24px; text-decoration: none; font-weight: 600; transition: all 0.2s; }
+        .btn-cancel:hover { background: #e2e8f0; color: #1e293b; }
+        .btn-add-medicine { background: var(--hospital-primary); color: #fff; font-weight: 700; border-radius: 10px; border: none; padding: 10px 20px; font-size: 0.88rem; transition: all 0.2s; }
+        .btn-add-medicine:hover { background: var(--hospital-dark); color: #fff; }
+        .medicine-row { border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; margin-bottom: 12px; background: #fafbfc; }
+        .btn-remove-row { background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; border-radius: 8px; font-size: 0.8rem; font-weight: 700; padding: 6px 12px; }
+        .btn-remove-row:hover { background: #fca5a5; }
+        .btn-back { background: transparent; color: white; border: 1px solid rgba(255,255,255,0.3); border-radius: 8px; padding: 8px 16px; font-weight: 600; font-size: 0.85rem; text-decoration: none; transition: all 0.2s; }
+        .btn-back:hover { background: rgba(255,255,255,0.1); color: white; }
+    </style>
+</head>
+<body>
+
+    <div class="header-panel shadow-sm">
+        <div class="container-fluid d-flex justify-content-between align-items-center">
+            <div>
+                <span class="badge bg-warning text-dark mb-2" style="font-size:0.7rem; font-weight:700; text-transform:uppercase; letter-spacing:0.5px;">Prescription Module</span>
+                <h1 class="h4 fw-extrabold m-0">
+                    <i class="fa-solid fa-prescription-bottle-medical me-2 text-warning"></i>Create Prescription Order
+                </h1>
+                <p class="m-0 text-white-50 small mt-1">Issue medication directives linked to the active encounter session.</p>
+            </div>
+            <a th:href="@{/provider/desk}" class="btn-back">
+                <i class="fa-solid fa-arrow-left me-2"></i>Back to Desk
+            </a>
+        </div>
+    </div>
+
+    <div class="form-container">
+        
+        <div class="mb-4 pb-3 border-bottom">
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <div class="meta-header-title mb-2">Target Patient Tracker ID</div>
+                    <div class="meta-badge-card">
+                        <i class="fa-solid fa-user"></i>
+                        <span th:text="${displayPatientText}">PATIENT #0</span>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="meta-header-title mb-2">Authoring Provider ID</div>
+                    <div class="meta-badge-card">
+                        <i class="fa-solid fa-user-doctor"></i>
+                        <span th:text="${displayProviderText}">PROVIDER #0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-12">
+                    <div class="meta-header-title mb-2">Active Encounter Link</div>
+                    <div class="meta-badge-card encounter-style">
+                        <i class="fa-solid fa-file-medical"></i>
+                        <span th:text="${displayEncounterText}">ENCOUNTER #0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h4 class="mb-4 fw-bold text-dark">
+            <i class="fa-solid fa-prescription-bottle-medical text-warning me-2"></i>Create Prescription
+        </h4>
+        
+        <form id="prescriptionForm" th:action="@{/provider/prescription/save}" method="post">
+            <input type="hidden" name="appointmentId" th:value="${prescriptionForm.appointmentId}" />
+            <input type="hidden" name="patientId" th:value="${prescriptionForm.patientId}" />
+            <input type="hidden" name="providerId" th:value="${prescriptionForm.providerId}" />
+            <input type="hidden" name="encounterId" id="encounterIdField" th:value="${prescriptionForm.encounterId}" />
+
+            <div id="medicinesContainer">
+                <!-- Pre-populated items from server -->
+                <div th:each="item, stat : ${prescriptionForm.items}" class="medicine-row">
+                    <div class="row g-2 align-items-end">
+                        <div class="col-md-5">
+                            <label class="form-label-custom">Medication <span style="color:red;">*</span></label>
+                            <select th:name="'items[' + ${stat.index} + '].medicationId'" class="form-select form-control-custom med-select" required>
+                                <option value="" disabled hidden>-- Select Medication --</option>
+                                <option th:each="med : ${availableMedications}"
+                                        th:value="${med.medicationId}"
+                                        th:text="${med.name} + ' (' + ${med.strength} + ' | ' + ${med.form} + ')'"
+                                        th:selected="${med.medicationId == item.medicationId}">
+                                </option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label-custom">Quantity <span style="color:red;">*</span></label>
+                            <input type="number" th:name="'items[' + ${stat.index} + '].quantity'" th:value="${item.quantity}" class="form-control form-control-custom" min="1" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label-custom">Dosage / Frequency <span style="color:red;">*</span></label>
+                            <input type="text" th:name="'items[' + ${stat.index} + '].instructions'" th:value="${item.instructions}" class="form-control form-control-custom" placeholder="e.g., 1 tablet twice daily" required>
+                        </div>
+                        <div class="col-md-1 text-end">
+                            <button type="button" class="btn btn-remove-row remove-medicine-btn" th:style="${stat.index == 0 ? 'display:none' : ''}" onclick="removeRow(this)">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- If no items exist yet, show one empty row -->
+                <div th:if="${#lists.isEmpty(prescriptionForm.items)}" class="medicine-row">
+                    <div class="row g-2 align-items-end">
+                        <div class="col-md-5">
+                            <label class="form-label-custom">Medication <span style="color:red;">*</span></label>
+                            <select name="items[0].medicationId" class="form-select form-control-custom med-select" required>
+                                <option value="" disabled selected hidden>-- Select Medication --</option>
+                                <option th:each="med : ${availableMedications}"
+                                        th:value="${med.medicationId}"
+                                        th:text="${med.name} + ' (' + ${med.strength} + ' | ' + ${med.form} + ')'">
+                                </option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label-custom">Quantity <span style="color:red;">*</span></label>
+                            <input type="number" name="items[0].quantity" class="form-control form-control-custom" min="1" value="1" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label-custom">Dosage / Frequency <span style="color:red;">*</span></label>
+                            <input type="text" name="items[0].instructions" class="form-control form-control-custom" placeholder="e.g., 1 tablet twice daily" required>
+                        </div>
+                        <div class="col-md-1 text-end">
+                            <button type="button" class="btn btn-remove-row remove-medicine-btn" style="display:none" onclick="removeRow(this)">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <button type="button" id="addMedicineBtn" class="btn btn-add-medicine">
+                    <i class="fa-solid fa-plus me-2"></i>Add Medicine
+                </button>
+            </div>
+
+            <div class="d-flex justify-content-end gap-3 mt-4 pt-3 border-top">
+                <a th:href="@{/provider/desk}" class="btn-cancel">Cancel</a>
+                <button type="submit" class="btn-orange-submit">
+                    <i class="fa-solid fa-paper-plane me-2"></i>Submit Prescription
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // Get the medication options HTML from the first select for cloning
+        var firstSelect = document.querySelector('.med-select');
+        var medicationOptionsHTML = firstSelect ? firstSelect.innerHTML : '<option value="">No medications</option>';
+
+        document.getElementById('addMedicineBtn').addEventListener('click', function() {
+            var container = document.getElementById('medicinesContainer');
+            var rows = container.getElementsByClassName('medicine-row');
+            var newIndex = rows.length;
+
+            var newRow = document.createElement('div');
+            newRow.className = 'medicine-row';
+            newRow.innerHTML = 
+                '<div class="row g-2 align-items-end">' +
+                    '<div class="col-md-5">' +
+                        '<label class="form-label-custom">Medication <span style="color:red;">*</span></label>' +
+                        '<select name="items[' + newIndex + '].medicationId" class="form-select form-control-custom med-select" required>' +
+                            medicationOptionsHTML +
+                        '</select>' +
+                    '</div>' +
+                    '<div class="col-md-2">' +
+                        '<label class="form-label-custom">Quantity <span style="color:red;">*</span></label>' +
+                        '<input type="number" name="items[' + newIndex + '].quantity" class="form-control form-control-custom" min="1" value="1" required>' +
+                    '</div>' +
+                    '<div class="col-md-4">' +
+                        '<label class="form-label-custom">Dosage / Frequency <span style="color:red;">*</span></label>' +
+                        '<input type="text" name="items[' + newIndex + '].instructions" class="form-control form-control-custom" placeholder="e.g., 1 tablet twice daily" required>' +
+                    '</div>' +
+                    '<div class="col-md-1 text-end">' +
+                        '<button type="button" class="btn btn-remove-row remove-medicine-btn" onclick="removeRow(this)">' +
+                            '<i class="fa-solid fa-xmark"></i>' +
+                        '</button>' +
+                    '</div>' +
+                '</div>';
+
+            container.appendChild(newRow);
+            // Reset the first option to be selected in the new dropdown
+            var newSelect = newRow.querySelector('select');
+            if (newSelect) newSelect.selectedIndex = 0;
+            updateRemoveButtons();
+        });
+
+        function removeRow(btn) {
+            var container = document.getElementById('medicinesContainer');
+            var row = btn.closest('.medicine-row');
+            if (container.getElementsByClassName('medicine-row').length > 1) {
+                row.remove();
+                reindexRows();
+                updateRemoveButtons();
+            }
+        }
+
+        function reindexRows() {
+            var container = document.getElementById('medicinesContainer');
+            var rows = container.getElementsByClassName('medicine-row');
+            for (var i = 0; i < rows.length; i++) {
+                var selects = rows[i].querySelectorAll('select');
+                var inputs = rows[i].querySelectorAll('input[type="number"], input[type="text"]');
+                selects.forEach(function(sel) {
+                    sel.name = 'items[' + i + '].medicationId';
+                });
+                inputs.forEach(function(inp) {
+                    if (inp.type === 'number') inp.name = 'items[' + i + '].quantity';
+                    if (inp.type === 'text') inp.name = 'items[' + i + '].instructions';
+                });
+            }
+        }
+
+        function updateRemoveButtons() {
+            var container = document.getElementById('medicinesContainer');
+            var rows = container.getElementsByClassName('medicine-row');
+            for (var i = 0; i < rows.length; i++) {
+                var btn = rows[i].querySelector('.remove-medicine-btn');
+                if (btn) btn.style.display = (rows.length > 1) ? 'inline-block' : 'none';
+            }
+        }
+
+        // Guard: Block submit if encounterId is missing
+        document.getElementById('prescriptionForm').addEventListener('submit', function(e) {
+            var encounterId = document.getElementById('encounterIdField').value;
+            if (!encounterId || encounterId === '0' || encounterId === '') {
+                alert('Please save the EMR note first to generate an Encounter ID before prescribing.');
+                e.preventDefault();
+                return false;
+            }
+        });
+    </script>
+</body>
+</html>

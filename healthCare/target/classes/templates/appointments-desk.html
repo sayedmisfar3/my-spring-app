@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IJDES Gateway | Appointments Desk</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght=400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --ijdes-navy-dark: #0c1a24;
+            --ijdes-navy-hover: #152936;
+            --ijdes-orange: #ff7a32;
+            --ijdes-bg: #f3f7f9;
+            --sidebar-width: 260px;
+            --card-shadow: 0 4px 20px rgba(120, 140, 160, 0.08);
+            
+            /* Context colors for status tracks */
+            --badge-sch-bg: #fef3c7; --badge-sch-txt: #d97706; --badge-sch-brd: #fde68a;
+            --badge-chkin-bg: #e0f2fe; --badge-chkin-txt: #0284c7; --badge-chkin-brd: #bae6fd;
+            --badge-comp-bg: #eaf8f0; --badge-comp-txt: #1b874b; --badge-comp-brd: #daf2e4;
+            --badge-canc-bg: #fee2e2; --badge-canc-txt: #dc2626; --badge-canc-brd: #fca5a5;
+        }
+        
+        body { 
+            background-color: var(--ijdes-bg); 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            color: #2c3a47; 
+            min-height: 100vh;
+            margin: 0;
+        }
+        
+        .app-wrapper { display: flex; min-height: 100vh; width: 100vw; }
+        
+        /* Fixed & Unified Sidebar Navigation Desk */
+        .app-sidebar { 
+            width: var(--sidebar-width); 
+            background-color: var(--ijdes-navy-dark); 
+            color: #ffffff; 
+            flex-shrink: 0; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: space-between; 
+            z-index: 1020; 
+            border-right: 1px solid rgba(255,255,255,0.05); 
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+        }
+        .sidebar-brand-section { padding: 24px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid rgba(255,255,255,0.04); }
+        .brand-logo-text { font-weight: 800; font-size: 1.15rem; color: #ffffff; text-transform: uppercase; margin: 0; }
+        .brand-logo-text span { color: var(--ijdes-orange); }
+        .sidebar-menu-heading { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 1.2px; color: #435b6c; padding: 24px 24px 8px 24px; font-weight: 700; }
+        
+        .sidebar-nav-link { 
+            display: flex; 
+            align-items: center; 
+            padding: 12px 24px; 
+            color: #92a7b6; 
+            text-decoration: none; 
+            font-size: 0.88rem; 
+            font-weight: 600; 
+            transition: all 0.2s ease; 
+            border-left: 4px solid transparent;
+            white-space: nowrap;
+        }
+        .sidebar-nav-link:hover { background-color: var(--ijdes-navy-hover); color: #ffffff; }
+        .sidebar-nav-link.active { background-color: #112533; color: #ffffff; border-left-color: var(--ijdes-orange); padding-left: 20px; }
+        .sidebar-nav-link i { width: 22px; font-size: 1rem; margin-right: 12px; opacity: 0.8; text-align: center; flex-shrink: 0; }
+        
+        .logout-btn { background: transparent; border: none; color: #ff6b6b; font-size: 0.85rem; font-weight: 600; display: flex; align-items: center; gap: 8px; width: 100%; padding: 20px 24px; border-top: 1px solid rgba(255,255,255,0.04); text-decoration: none; cursor: pointer; }
+        .logout-btn:hover { background: rgba(255, 107, 107, 0.06); }
+
+        /* Workspace Layout Viewport Margin Push */
+        .main-content-workspace { 
+            flex-grow: 1; 
+            margin-left: var(--sidebar-width);
+            padding: 32px; 
+            background-color: var(--ijdes-bg); 
+            min-height: 100vh;
+            overflow-x: auto;
+        }
+        
+        .admin-banner-card { 
+            background: #ffffff; 
+            border-radius: 18px; 
+            padding: 24px 32px; 
+            box-shadow: var(--card-shadow); 
+            margin-bottom: 24px; 
+            border: 1px solid rgba(220, 228, 235, 0.7); 
+        }
+        .search-container-box { 
+            background: #ffffff; 
+            border: 1px solid #dbe3e9; 
+            border-radius: 10px; 
+            padding: 4px 12px; 
+            width: 100%; 
+            max-width: 380px; 
+            transition: all 0.2s; 
+            position: relative;
+        }
+        .search-container-box:focus-within { border-color: var(--ijdes-orange); box-shadow: 0 0 0 3px rgba(255, 122, 50, 0.15); }
+        
+        .btn-orange-action { background-color: var(--ijdes-orange); color: #ffffff; font-weight: 600; font-size: 0.85rem; padding: 12px 24px; border-radius: 10px; border: none; transition: all 0.2s; text-decoration: none; }
+        .btn-orange-action:hover { background-color: #e06323; color: #ffffff; transform: translateY(-1px); }
+        
+        .registry-container-card { background: #ffffff; border-radius: 18px; box-shadow: var(--card-shadow); border: 1px solid rgba(220, 228, 235, 0.7); overflow: hidden; }
+        .registry-card-header { padding: 24px 32px; border-bottom: 1px solid #edf2f6; display: flex; justify-content: space-between; align-items: center; background-color: #ffffff; }
+        
+        /* Table overrides mirroring MedCore system aesthetics */
+        .custom-table th { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.8px; color: #728494; font-weight: 700; padding: 16px 24px; background-color: #fafbfc; border-bottom: 1px solid #edf2f6; }
+        .custom-table td { padding: 18px 24px; color: #384c5c; font-size: 0.9rem; border-bottom: 1px solid #edf2f6; font-weight: 500; }
+        
+        /* Dynamic Appointment Badging System Styles */
+        .badge-scheduled { background-color: var(--badge-sch-bg); color: var(--badge-sch-txt); border: 1px solid var(--badge-sch-brd); }
+        .badge-checked-in { background-color: var(--badge-chkin-bg); color: var(--badge-chkin-txt); border: 1px solid var(--badge-chkin-brd); }
+        .badge-completed { background-color: var(--badge-comp-bg); color: var(--badge-comp-txt); border: 1px solid var(--badge-comp-brd); }
+        .badge-cancelled { background-color: var(--badge-canc-bg); color: var(--badge-canc-txt); border: 1px solid var(--badge-canc-brd); }
+        .badge-no-show { background-color: #f4f4f5; color: #71717a; border: 1px solid #e4e4e7; }
+        
+        .scope-tabs .btn { font-weight: 600; font-size: 0.85rem; padding: 8px 20px; border-radius: 8px; }
+        .scope-tabs .btn-outline-primary { border-color: #cbd5e1; color: #64748b; }
+        .scope-tabs .btn-outline-primary:hover, .scope-tabs .btn-outline-primary.active { background-color: var(--ijdes-navy-dark); border-color: var(--ijdes-navy-dark); color: #ffffff; }
+        .btn-provision { background-color: var(--ijdes-navy-dark); color: white; font-weight: 700; padding: 12px 32px; border-radius: 8px; border: none; font-size: 0.9rem; transition: background 0.2s; }
+        .btn-provision:hover { background-color: var(--ijdes-navy-hover); color: white; }
+    </style>
+</head>
+<body>
+
+    <div class="app-wrapper">
+        <aside class="app-sidebar">
+            <div class="d-flex flex-column w-100">
+                <div class="sidebar-brand-section">
+                    <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ff7a32' width='24' height='24'><path d='M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z'/></svg>" alt="logo">
+                    <div class="brand-logo-text"><span>IJDES</span> CLINICAL SYSTEM</div>
+                </div>
+                
+                <a th:href="@{/patientsui/list}" class="sidebar-nav-link">
+                    <i class="fas fa-id-card-alt"></i>Master Patient Index
+                </a>
+                <a th:href="@{/receptionist/appointments}" class="sidebar-nav-link active">
+                    <i class="fa-solid fa-calendar-check"></i>Appointments
+                </a>
+            </div>
+            
+            <form th:action="@{/logout}" method="post" class="m-0 w-100">
+                <button type="submit" class="logout-btn"><i class="fas fa-power-off"></i> Logout</button>
+            </form>
+        </aside>
+
+        <main class="main-content-workspace">
+            <div class="admin-banner-card d-flex flex-wrap justify-content-between align-items-center gap-4">
+                <div>
+                    <h4 class="fw-bold m-0" style="color: #1a2833; font-size: 1.35rem;">Appointments Control Desk</h4>
+                </div>
+                
+                <form th:action="@{/receptionist/appointments}" method="get" class="search-container-box d-flex align-items-center input-group border-0">
+                    <input type="hidden" name="scope" th:value="${currentScope}" />
+                    <span class="bg-white border-0 pe-2"><i class="fas fa-search text-muted"></i></span>
+                    <input type="text" name="searchQuery" th:value="${searchQuery}" class="form-control border-0 bg-transparent shadow-none form-control-sm" placeholder="Search database via IDs ..." style="font-size: 0.88rem;">
+                    <button type="submit" class="btn btn-sm text-white rounded px-3 ms-2" style="background-color: var(--ijdes-navy-dark); font-size: 0.8rem; font-weight: 600;">Find</button>
+                </form>
+            </div>
+
+            <div class="registry-container-card">
+                <div class="registry-card-header flex-wrap gap-3">
+                    <div class="scope-tabs btn-group" role="group">
+                        <a th:href="@{/receptionist/appointments(scope='today')}" class="btn btn-outline-primary" th:classappend="${currentScope == 'today' ? 'active' : ''}">Today</a>
+                        <a th:href="@{/receptionist/appointments(scope='future')}" class="btn btn-outline-primary" th:classappend="${currentScope == 'future' ? 'active' : ''}">Upcoming</a>
+                        <a th:href="@{/receptionist/appointments(scope='past')}" class="btn btn-outline-primary" th:classappend="${currentScope == 'past' ? 'active' : ''}">History</a>
+                    </div>
+
+                    <button class="btn btn-orange-action shadow-sm d-inline-flex align-items-center" data-bs-toggle="modal" data-bs-target="#bookAppointmentModal">
+                        <i class="fa-solid fa-plus me-2" style="font-size: 0.85rem;"></i>Book New Appointment
+                    </button>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle m-0 custom-table">
+                        <thead>
+                            <tr>
+                                <th>Appt ID</th>
+                                <th>Patient Registry ID</th>
+                                <th>Assigned Provider</th>
+                                <th>Allocation Datetime</th>
+                                <th class="text-center">Duration</th>
+                                <th>Visit Parameter</th>
+                                <th class="text-center">Status</th>
+                                <th class="text-center">Action Matrix</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="appt : ${appointments}">
+                                <td th:text="${appt.appointmentId}" class="fw-bold font-monospace text-secondary"></td>
+                                <td><span class="badge bg-light border text-dark font-monospace">PT-<span th:text="${appt.patientId}"></span></span></td>
+                                <td><span class="fw-semibold">PROV-<span th:text="${appt.providerId}"></span></span></td>
+                                <td th:text="${appt.appointmentDateTime != null ? #temporals.format(appt.appointmentDateTime, 'yyyy-MM-dd hh:mm a') : '-'}" class="text-muted"></td>
+                                <td class="text-center font-monospace small" th:text="${appt.durationMinutes != null ? appt.durationMinutes + ' Min' : '—'}"></td>
+                                <td><span class="badge border bg-white text-dark text-uppercase font-monospace" th:text="${appt.visitType}"></span></td>
+                                <td class="text-center">
+                                    <span class="badge rounded-pill px-2.5 py-1.5 font-monospace text-uppercase small"
+                                          th:text="${appt.status}"
+                                          th:classappend="${appt.status.name() == 'SCHEDULED' ? 'badge-scheduled' : 
+                                                           (appt.status.name() == 'CHECKED_IN' ? 'badge-checked-in' : 
+                                                           (appt.status.name() == 'COMPLETED' ? 'badge-completed' : 
+                                                           (appt.status.name() == 'CANCELLED' ? 'badge-cancelled' : 'badge-no-show')))}">
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    <div class="btn-group btn-group-sm rounded border bg-white overflow-hidden shadow-sm gap-1" th:if="${appt.status.name() == 'SCHEDULED'}">
+                                        <button class="btn btn-light border-0 px-2.5" title="Reschedule"
+                                                data-bs-toggle="modal" data-bs-target="#rescheduleModal"
+                                                th:data-id="${appt.appointmentId}"
+                                                th:data-datetime="${appt.appointmentDateTime != null ? appt.appointmentDateTime : ''}"
+                                                th:data-duration="${appt.durationMinutes}"
+                                                th:data-providerid="${appt.providerId}"
+                                                th:data-visittype="${appt.visitType}"
+                                                th:data-patientid="${appt.patientId}"
+                                                onclick="populateRescheduleModal(this)">
+                                            <i class="fas fa-clock text-warning"></i>
+                                        </button>
+                                        <button class="btn btn-light border-0 px-2.5" title="Cancel Booking"
+                                                data-bs-toggle="modal" data-bs-target="#cancelModal"
+                                                th:data-id="${appt.appointmentId}"
+                                                onclick="populateCancelModal(this)">
+                                            <i class="fas fa-ban text-danger"></i>
+                                        </button>
+                                    </div>
+                                    <span class="text-muted small font-monospace" th:unless="${appt.status.name() == 'SCHEDULED'}">—</span>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(appointments)}">
+                                <td colspan="8" class="text-center text-muted py-5 small font-monospace">No matching active appointment tracks matched database criteria context.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="modal fade" id="bookAppointmentModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form th:action="@{/receptionist/appointments/book}" method="post" class="modal-content border-0 shadow-lg" style="border-radius:16px;" th:object="${appointment}">
+                <input type="hidden" name="scope" th:value="${currentScope}" />
+                <div class="modal-header text-white border-0 py-3" style="background-color: var(--ijdes-navy-dark);">
+                    <h5 class="modal-title fw-bold"><i class="fas fa-calendar-plus text-warning me-2"></i>Schedule Session Slot</h5>
+                    <button type="button" class="btn-close btn-close-white shadow-none" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4 bg-white">
+                     <div th:if="${#fields.hasAnyErrors()}" class="alert alert-danger">
+                         <ul class="mb-0">
+                             <li th:each="err : ${#fields.errors()}" th:text="${err}"></li>
+                         </ul>
+                     </div>
+                     <div th:if="${bookingErrorMessage != null}" class="alert alert-danger">
+                         <span th:text="${bookingErrorMessage}"></span>
+                     </div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-dark small">Patient Reference ID</label>
+                            <input type="number" name="patientId" id="patientId" class="form-control form-control-sm" placeholder="e.g. 1045" required th:value="*{patientId}"/>
+                            <div class="text-danger small" th:if="${#fields.hasErrors('patientId')}" th:errors="*{patientId}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-dark small">Provider Staff ID</label>
+                            <select name="providerId" id="providerStaffId" class="form-select form-select-sm" required th:value="*{providerId}">
+                                <option value="">Select provider...</option>
+                            </select>
+                            <div class="text-danger small" th:if="${#fields.hasErrors('providerId')}" th:errors="*{providerId}"></div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold text-dark small">Allocation Timestamp</label>
+                            <input type="datetime-local" name="appointmentDateTime" id="allocationTimestamp" class="form-control form-control-sm" required th:value="*{appointmentDateTime != null ? appointmentDateTime : ''}"/>
+                            <div class="text-danger small" th:if="${#fields.hasErrors('appointmentDateTime')}" th:errors="*{appointmentDateTime}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-dark small">Duration (Min)</label>
+                            <input type="number" name="durationMinutes" id="durationMinutes" value="30" class="form-control form-control-sm" required th:value="*{durationMinutes}"/>
+                            <div class="text-danger small" th:if="${#fields.hasErrors('durationMinutes')}" th:errors="*{durationMinutes}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-dark small">Visit Classification</label>
+                            <select name="visitType" class="form-select form-select-sm" th:value="*{visitType}">
+                                <option value="CONSULTATION">General Consultation</option>
+                                <option value="FOLLOW_UP">Follow-up Assessment</option>
+                                <option value="EMERGENCY">Emergency Triage</option>
+                                <option value="DIAGNOSTIC">Diagnostic Screening</option>
+                            </select>
+                            <div class="text-danger small" th:if="${#fields.hasErrors('visitType')}" th:errors="*{visitType}"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light border-0 py-2">
+                    <button type="button" class="btn btn-secondary btn-sm px-3 border-0" data-bs-dismiss="modal">Abort</button>
+                    <button type="submit" class="btn btn-sm btn-provision text-white font-weight-bold px-4">Provision Booking Slot</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal fade" id="rescheduleModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form id="rescheduleForm" th:action="@{/receptionist/appointments/reschedule/0}" method="post" class="modal-content border-0 shadow-lg" style="border-radius:16px;" th:object="${rescheduleForm}">
+                <input type="hidden" name="scope" th:value="${currentScope}" />
+                <input type="hidden" name="patientId" id="reschedulePatientId" th:value="*{patientId}" />
+                <div class="modal-header text-white border-0 py-3" style="background-color: var(--ijdes-navy-dark);">
+                    <h5 class="modal-title fw-bold"><i class="fas fa-clock text-warning me-2"></i>Modify Time Allocation</h5>
+                    <button type="button" class="btn-close btn-close-white shadow-none" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4 bg-white">
+                     <div id="rescheduleClientError" class="alert alert-danger d-none">
+                         <span id="rescheduleClientErrorMsg"></span>
+                     </div>
+                     <div th:if="${rescheduleForm != null and #fields.hasAnyErrors()}" class="alert alert-danger">
+                         <ul class="mb-0">
+                             <li th:each="err : ${#fields.errors()}" th:text="${err}"></li>
+                         </ul>
+                     </div>
+                     <div th:if="${rescheduleErrorMessage != null}" class="alert alert-danger">
+                         <span th:text="${rescheduleErrorMessage}"></span>
+                     </div>
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label fw-bold text-dark small">Provider Staff ID</label>
+                            <select th:field="*{providerId}" id="rescheduleProviderId" class="form-select form-select-sm" required>
+                                <option value="">Select provider...</option>
+                                <option th:each="prov : ${providers}"
+                                        th:value="${prov.providerId}"
+                                        th:text="${prov.firstName + ' ' + prov.lastName}"></option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold text-dark small">Target Allocation Timestamp</label>
+                            <input type="datetime-local" id="rescheduleDateTime" th:field="*{appointmentDateTime}" class="form-control form-control-sm" required />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold text-dark small">Allocation Duration (Min)</label>
+                            <input type="number" id="rescheduleDuration" th:field="*{durationMinutes}" class="form-control form-control-sm" required />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold text-dark small">Visit Classification</label>
+                            <select id="rescheduleVisitType" th:field="*{visitType}" class="form-select form-select-sm">
+                                <option value="CONSULTATION">General Consultation</option>
+                                <option value="FOLLOW_UP">Follow-up Assessment</option>
+                                <option value="EMERGENCY">Emergency Triage</option>
+                                <option value="DIAGNOSTIC">Diagnostic Screening</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light border-0 py-2">
+                    <button type="button" class="btn btn-secondary btn-sm px-3 border-0" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-sm btn-orange-action text-white font-weight-bold px-4 py-2">Commit Reschedule</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal fade" id="cancelModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <form id="cancelForm" method="post" class="modal-content border-0 shadow-lg" style="border-radius:16px;">
+                <input type="hidden" name="scope" th:value="${currentScope}" />
+                <div class="modal-body p-4 text-center bg-white">
+                    <i class="fas fa-circle-exclamation text-danger fa-3x mb-3"></i>
+                    <h5 class="fw-bold text-dark">Revoke Allocation?</h5>
+                    <p class="text-secondary small mb-0">Flag this appointment track as <code>CANCELLED</code>?</p>
+                </div>
+                <div class="modal-footer bg-light border-0 justify-content-center py-3">
+                    <button type="button" class="btn btn-secondary btn-sm px-3" data-bs-dismiss="modal">Abort</button>
+                    <button type="submit" class="btn btn-danger btn-sm px-3">Confirm Revocation</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // FIXED: Updated dynamic selection assignments to match generated element targets securely
+        function populateRescheduleModal(button) {
+            const id = button.getAttribute('data-id');
+            const dateTime = button.getAttribute('data-datetime');
+            const duration = button.getAttribute('data-duration');
+            const providerId = button.getAttribute('data-providerid');
+            const visitType = button.getAttribute('data-visittype') || 'CONSULTATION';
+            const patientId = button.getAttribute('data-patientid');
+
+            document.getElementById('rescheduleForm').action = '/receptionist/appointments/reschedule/' + id;
+            document.getElementById('reschedulePatientId').value = patientId || '';
+            
+            if(dateTime) document.getElementById('rescheduleDateTime').value = dateTime.substring(0, 16);
+            if(duration) document.getElementById('rescheduleDuration').value = duration;
+            if(visitType) document.getElementById('rescheduleVisitType').value = visitType;
+
+            if(providerId) {
+                setTimeout(() => {
+                    document.getElementById('rescheduleProviderId').value = providerId;
+                }, 350);
+            }
+
+            fetchAvailableProvidersForReschedule();
+        }
+
+        function populateCancelModal(button) {
+            const id = button.getAttribute('data-id');
+            document.getElementById('cancelForm').action = '/receptionist/appointments/cancel/' + id;
+        }
+
+        // --- Dynamic Provider Dropdown Logic ---
+        function fetchAvailableProviders() {
+            var start = document.getElementById('allocationTimestamp').value;
+            var duration = document.getElementById('durationMinutes').value;
+            var providerDropdown = document.getElementById('providerStaffId');
+            providerDropdown.innerHTML = '<option value="">Loading...</option>';
+            if (start && duration) {
+                var isoStart = start;
+                if (!isoStart.endsWith('Z') && isoStart.length === 16) {
+                    isoStart = isoStart + ':00'; 
+                }
+                fetch('/api/available-providers?start=' + encodeURIComponent(isoStart) + '&duration=' + encodeURIComponent(duration))
+                    .then(response => response.json())
+                    .then(providers => {
+                        providerDropdown.innerHTML = '<option value="">Select provider...</option>';
+                        if (providers.length === 0) {
+                            providerDropdown.innerHTML = '<option value="">No providers available</option>';
+                        } else {
+                            providers.forEach(function(provider) {
+                                var name = provider.firstName ? (provider.firstName + ' ' + (provider.lastName || '')) : ('Provider ' + provider.providerId);
+                                providerDropdown.innerHTML += '<option value="' + provider.providerId + '">' + name + '</option>';
+                            });
+                        }
+                    })
+                    .catch(() => {
+                        providerDropdown.innerHTML = '<option value="">Error loading providers</option>';
+                    });
+            } else {
+                providerDropdown.innerHTML = '<option value="">Select provider...</option>';
+            }
+        }
+
+        function fetchAvailableProvidersForReschedule() {
+            var start = document.getElementById('rescheduleDateTime').value;
+            var duration = document.getElementById('rescheduleDuration').value;
+            var providerDropdown = document.getElementById('rescheduleProviderId');
+            var rescheduleForm = document.getElementById('rescheduleForm');
+            var action = rescheduleForm ? rescheduleForm.action : '';
+            var excludeAppointmentId = '';
+            if (action) {
+                var match = action.match(/reschedule\/(\d+)/);
+                if (match) {
+                    excludeAppointmentId = match[1];
+                }
+            }
+            providerDropdown.innerHTML = '<option value="">Loading...</option>';
+            if (start && duration) {
+                var isoStart = start;
+                if (!isoStart.endsWith('Z') && isoStart.length === 16) {
+                    isoStart = isoStart + ':00';
+                }
+                var url = '/api/available-providers?start=' + encodeURIComponent(isoStart) + '&duration=' + encodeURIComponent(duration);
+                if (excludeAppointmentId) {
+                    url += '&excludeAppointmentId=' + encodeURIComponent(excludeAppointmentId);
+                }
+                fetch(url)
+                    .then(response => response.json())
+                    .then(providers => {
+                        providerDropdown.innerHTML = '<option value="">Select provider...</option>';
+                        if (providers.length === 0) {
+                            providerDropdown.innerHTML = '<option value="">No providers available</option>';
+                        } else {
+                            providers.forEach(function(provider) {
+                                var name = provider.firstName ? (provider.firstName + ' ' + (provider.lastName || '')) : ('Provider ' + provider.providerId);
+                                providerDropdown.innerHTML += '<option value="' + provider.providerId + '">' + name + '</option>';
+                            });
+                        }
+                    })
+                    .catch(() => {
+                        providerDropdown.innerHTML = '<option value="">Error loading providers</option>';
+                    });
+            } else {
+                providerDropdown.innerHTML = '<option value="">Select provider...</option>';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            var rescheduleForm = document.getElementById('rescheduleForm');
+            if (rescheduleForm) {
+                rescheduleForm.addEventListener('submit', function(e) {
+                    var dateTimeInput = document.getElementById('rescheduleDateTime');
+                    var durationInput = document.getElementById('rescheduleDuration');
+                    var errorDiv = document.getElementById('rescheduleClientError');
+                    var errorMsg = document.getElementById('rescheduleClientErrorMsg');
+                    errorDiv.classList.add('d-none');
+                    errorMsg.innerText = '';
+                    
+                    if (!dateTimeInput.value || !durationInput.value) {
+                        errorMsg.innerText = 'All fields are required.';
+                        errorDiv.classList.remove('d-none');
+                        e.preventDefault();
+                        return false;
+                    }
+                    
+                    var selectedDate = new Date(dateTimeInput.value);
+                    var now = new Date();
+                    selectedDate.setSeconds(0,0);
+                    now.setSeconds(0,0);
+                    if (selectedDate < now) {
+                        errorMsg.innerText = 'Cannot reschedule to a past date/time.';
+                        errorDiv.classList.remove('d-none');
+                        e.preventDefault();
+                        return false;
+                    }
+                });
+            }
+            
+            document.getElementById('allocationTimestamp').addEventListener('change', fetchAvailableProviders);
+            document.getElementById('durationMinutes').addEventListener('change', fetchAvailableProviders);
+            var rescheduleDateTime = document.getElementById('rescheduleDateTime');
+            var rescheduleDuration = document.getElementById('rescheduleDuration');
+            if (rescheduleDateTime && rescheduleDuration) {
+                rescheduleDateTime.addEventListener('change', fetchAvailableProvidersForReschedule);
+                rescheduleDuration.addEventListener('change', fetchAvailableProvidersForReschedule);
+            }
+
+            /*<![CDATA[*/
+            var showBookingModal = /*[[${showBookingModal}]]*/ false;
+            if (showBookingModal) {
+                var bookingModal = new bootstrap.Modal(document.getElementById('bookAppointmentModal'));
+                bookingModal.show();
+            }
+            var showRescheduleModal = /*[[${showRescheduleModal}]]*/ false;
+            if (showRescheduleModal) {
+                var rescheduleModal = new bootstrap.Modal(document.getElementById('rescheduleModal'));
+                rescheduleModal.show();
+            }
+            /*]]>*/
+
+            var bookingForm = document.querySelector('#bookAppointmentModal form');
+            if (bookingForm) {
+                bookingForm.addEventListener('submit', function(e) {
+                    var patientId = document.getElementById('patientId');
+                    var providerId = document.getElementById('providerStaffId');
+                    var allocationTimestamp = document.getElementById('allocationTimestamp');
+                    var durationMinutes = document.getElementById('durationMinutes');
+                    var visitType = bookingForm.querySelector('select[name="visitType"]');
+
+                    if (!patientId.value || !providerId.value || !allocationTimestamp.value || !durationMinutes.value || !visitType.value) {
+                        alert('Now I cannot book appointment, please look on it.');
+                        e.preventDefault();
+                        return false;
+                    }
+
+                    var selectedDate = new Date(allocationTimestamp.value);
+                    var now = new Date();
+                    selectedDate.setSeconds(0,0);
+                    now.setSeconds(0,0);
+                    if (selectedDate < now) {
+                        alert('Please check the timing: Cannot book an appointment for a past date/time.');
+                        e.preventDefault();
+                        return false;
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

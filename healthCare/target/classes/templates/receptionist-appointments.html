@@ -1,0 +1,386 @@
+ <!-- <!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IJDES System | Scheduling Desk</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --ijdes-navy-dark: #0c1a24;
+            --ijdes-navy-hover: #152936;
+            --ijdes-orange: #ff7a32;
+            --ijdes-bg: #f3f7f9;
+            --sidebar-width: 260px;
+            --card-shadow: 0 4px 20px rgba(120, 140, 160, 0.06);
+        }
+        body { background-color: var(--ijdes-bg); font-family: 'Plus Jakarta Sans', sans-serif; color: #2c3a47; overflow: hidden; height: 100vh; }
+        .app-wrapper { display: flex; height: 100vh; width: 100vw; overflow: hidden; }
+        
+        /* Sidebar Styles */
+        .app-sidebar { 
+            width: var(--sidebar-width); 
+            background-color: var(--ijdes-navy-dark); 
+            color: #ffffff; 
+            flex-shrink: 0; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: space-between; 
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            z-index: 1020;
+            border-right: 1px solid rgba(255,255,255,0.05);
+        }
+        .sidebar-brand-section { padding: 24px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid rgba(255,255,255,0.04); }
+        .brand-logo-text { font-weight: 800; font-size: 1.15rem; color: #ffffff; text-transform: uppercase; letter-spacing: 0.5px; }
+        .brand-logo-text span { color: var(--ijdes-orange); }
+        .sidebar-menu-heading { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 1.2px; color: #435b6c; padding: 24px 24px 8px 24px; font-weight: 700; }
+        .sidebar-nav-link { display: flex; align-items: center; padding: 12px 24px; color: #92a7b6; text-decoration: none; font-size: 0.88rem; font-weight: 600; transition: all 0.2s ease; }
+        .sidebar-nav-link:hover { background-color: var(--ijdes-navy-hover); color: #ffffff; }
+        .sidebar-nav-link.active { background-color: #112533; color: #ffffff; border-left: 4px solid var(--ijdes-orange); padding-left: 20px; }
+        .sidebar-nav-link i { width: 20px; margin-right: 10px; font-size: 0.95rem; opacity: 0.8; }
+        
+        .logout-btn { background: transparent; border: none; color: #ff6b6b; font-size: 0.85rem; font-weight: 600; display: flex; align-items: center; gap: 8px; width: 100%; padding: 20px 24px; border-top: 1px solid rgba(255,255,255,0.04); text-decoration: none; transition: all 0.2s; cursor: pointer; }
+        .logout-btn:hover { background: rgba(255, 107, 107, 0.06); color: #ff6b6b; }
+
+        /* Workspace Core Layout Frame */
+        .main-content-workspace { flex-grow: 1; padding: 32px; overflow-y: auto; overflow-x: hidden; height: 100vh; }
+
+        /* Administrative Top Banner Component */
+        .admin-banner-card { 
+            background: #ffffff; border-radius: 16px; padding: 24px 32px; 
+            box-shadow: var(--card-shadow); margin-bottom: 24px; 
+            border: 1px solid rgba(220, 228, 235, 0.6); 
+        }
+        .banner-icon-box { width: 44px; height: 44px; background-color: #f0f5f9; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #2a75a9; font-size: 1.1rem; }
+        
+        /* Refined Search Container */
+        .search-container {
+            position: relative;
+            min-width: 340px;
+            display: flex;
+            align-items: center;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 4px 6px;
+        }
+        .search-container:focus-within {
+            border-color: var(--ijdes-navy-dark);
+            box-shadow: 0 0 0 3.5px rgba(12, 26, 36, 0.08);
+        }
+        .search-bar-custom {
+            border: none;
+            padding: 8px 8px 8px 12px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            width: 100%;
+            background: transparent;
+        }
+        .search-bar-custom:focus { outline: none; }
+        
+        .btn-search-submit {
+            background-color: var(--ijdes-navy-dark);
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 0.82rem;
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: none;
+            transition: background 0.2s;
+        }
+        .btn-search-submit:hover { background-color: var(--ijdes-navy-hover); }
+
+        /* Registry Containers & Dynamic Table UI Elements */
+        .registry-container-card { background: #ffffff; border-radius: 18px; box-shadow: var(--card-shadow); border: 1px solid rgba(220, 228, 235, 0.7); overflow: hidden; }
+        .registry-card-header { padding: 20px 32px; border-bottom: 1px solid #edf2f6; display: flex; justify-content: space-between; align-items: center; background-color: #ffffff; }
+        
+        .custom-table th { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.8px; color: #728494; font-weight: 700; padding: 16px 24px; background-color: #fafbfc; border-bottom: 1px solid #edf2f6; }
+        .custom-table td { padding: 18px 24px; color: #384c5c; font-size: 0.9rem; border-bottom: 1px solid #edf2f6; font-weight: 500; }
+        .custom-table tbody tr:last-child td { border-bottom: none; }
+
+        .btn-orange-action { background-color: var(--ijdes-orange); color: #ffffff; font-weight: 600; font-size: 0.85rem; padding: 10px 20px; border-radius: 10px; border: none; transition: all 0.2s; height: 40px; text-decoration: none; }
+        .btn-orange-action:hover { background-color: #e06323; color: #ffffff; transform: translateY(-1px); }
+
+        /* Custom Filter Nav Tabs Layout Styles */
+        .custom-filter-tabs .nav-link { border: none; color: #728494; font-weight: 600; font-size: 0.88rem; padding: 10px 20px; border-radius: 8px; transition: all 0.2s; display: flex; align-items: center; }
+        .custom-filter-tabs .nav-link:hover { background-color: #f0f4f8; color: var(--ijdes-navy-dark); }
+        .custom-filter-tabs .nav-link.active { background-color: var(--ijdes-navy-dark); color: white !important; }
+
+        @media (max-width: 992px) {
+            .app-sidebar { position: fixed; left: 0; top: 0; margin-left: calc(-1 * var(--sidebar-width)); }
+            .app-sidebar.open { margin-left: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-wrapper">
+        <aside class="app-sidebar">
+            <div class="d-flex flex-column w-100">
+                <div class="sidebar-brand-section">
+                    <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ff7a32' width='24' height='24'><path d='M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z'/></svg>" alt="logo">
+                    <div class="brand-logo-text">IJDES CLINICAL SYSTEM</div>
+                </div>
+                <div class="sidebar-menu-heading">Administrative Operations</div>
+                <a th:href="@{/patientsui/list}" class="sidebar-nav-link">
+                    <i class="fas fa-users"></i> Master Patient Index
+                </a>
+				<a th:href="@{/receptionist/appointments}" class="sidebar-nav-link active">
+				    <i class="fas fa-calendar-alt"></i> Appointments Desk
+				</a>
+            </div>
+			
+            <form th:action="@{/logout}" method="post" class="m-0 w-100">
+                <button type="submit" class="logout-btn">
+                    <i class="fas fa-power-off"></i> Logout
+                </button>
+            </form>
+        </aside>
+
+        <main class="main-content-workspace">
+            
+            <div class="admin-banner-card d-flex flex-wrap justify-content-between align-items-center gap-4">
+                <div class="d-flex align-items-center gap-3">
+                    <button class="btn d-lg-none me-1 p-0 text-dark fs-4" onclick="document.querySelector('.app-sidebar').classList.toggle('open')">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div class="banner-icon-box shadow-sm"><i class="fas fa-calendar-check text-primary"></i></div>
+                    <div>
+                        <h4 class="fw-bold m-0" style="color: #1a2833; font-size: 1.35rem;">Scheduling Desk</h4>
+                        <p class="text-muted m-0 mt-1" style="font-size: 0.82rem;">
+                            Total Tracked Appointments: 
+                            <span class="badge px-2 py-1 font-monospace rounded" style="background-color: var(--ijdes-navy-dark); color: white;" th:text="${appointments != null ? appointments.size() : '0'}">0</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center gap-3">
+                    <form id="searchForm" th:action="@{/receptionist/appointments}" method="get" class="search-container">
+                        <input type="hidden" name="scope" th:value="${currentScope != null ? currentScope : 'today'}">
+                        <i class="fa-solid fa-magnifying-glass ps-2 text-muted"></i>
+                        <input type="text" id="searchQueryField" name="searchQuery" th:value="${searchQuery}" class="search-bar-custom" placeholder="Search Patient ID or Provider ID...">
+                        
+                        <a th:if="${searchQuery != null && !searchQuery.isEmpty()}" th:href="@{/receptionist/appointments(scope=${currentScope != null ? currentScope : 'today'})}" class="btn text-secondary border-0 p-1 me-1"><i class="fas fa-times-circle"></i></a>
+                        
+                        <button type="submit" class="btn-search-submit">Search</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="registry-container-card">
+                <div class="registry-card-header flex-wrap gap-3 align-items-center">
+                    
+                    <ul class="nav nav-pills custom-filter-tabs gap-1" id="timeTabs">
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/receptionist/appointments(scope='today', searchQuery=${searchQuery})}" th:classappend="${currentScope == 'today' || currentScope == null ? 'active' : ''}"><i class="fa-solid fa-calendar-day me-2"></i>Today</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/receptionist/appointments(scope='future', searchQuery=${searchQuery})}" th:classappend="${currentScope == 'future' ? 'active' : ''}"><i class="fa-solid fa-calendar-days me-2"></i>Future Bookings</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/receptionist/appointments(scope='past', searchQuery=${searchQuery})}" th:classappend="${currentScope == 'past' ? 'active' : ''}"><i class="fa-solid fa-clock-rotate-left me-2"></i>History</a>
+                        </li>
+                    </ul>
+
+                    <button class="btn btn-orange-action shadow-sm d-inline-flex align-items-center justify-content-center fw-bold" data-bs-toggle="modal" data-bs-target="#bookAppointmentModal">
+                        <i class="fas fa-plus-circle me-2" style="font-size: 0.9rem;"></i>Book New Appointment
+                    </button>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle m-0 custom-table">
+                        <thead>
+                            <tr>
+                                <th>Appointment ID</th>
+                                <th>Patient Tracker ID</th>
+                                <th>Assigned Practitioner ID</th>
+                                <th>Schedule Date & Time</th>
+                                <th>Duration Allocation</th>
+                                <th>Visit Classification</th>
+                                <th class="text-center">Current Status</th>
+                                <th class="text-center">System Management Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="appt : ${appointments}">
+                                <td th:text="${appt.appointmentId}" class="fw-bold text-secondary font-monospace">101</td>
+                                <td class="fw-bold font-monospace" style="color: #2a75a9;" th:text="${appt.patientId}">402</td>
+                                <td class="font-monospace" th:text="${appt.providerId}">205</td>
+                                <td th:text="${#temporals.format(appt.appointmentDateTime, 'yyyy-MM-dd HH:mm')}" class="fw-semibold">2026-05-19 10:00</td>
+                                <td><span class="badge bg-light text-dark border px-2.5 py-1" th:text="${appt.durationMinutes + ' Minutes'}">30 Mins</span></td>
+                                <td>
+                                    <span class="badge border border-secondary-subtle text-secondary bg-light text-uppercase font-monospace" style="font-size: 0.72rem;" th:text="${appt.visitType}">CONSULTATION</span>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge px-3 py-1.5 text-uppercase rounded-2 fw-bold font-monospace" style="font-size: 0.7rem; letter-spacing: 0.3px;"
+                                          th:styleappend="${appt.status.name() == 'SCHEDULED' ? 'background-color:#e0f2fe; color:#0369a1;' : 
+                                                           (appt.status.name() == 'CHECKED_IN' ? 'background-color:#fef3c7; color:#b45309;' : 
+                                                           (appt.status.name() == 'COMPLETED' ? 'background-color:#dcfce7; color:#15803d;' : 'background-color:#fee2e2; color:#b91c1c;'))}"
+                                          th:text="${appt.status}">SCHEDULED</span>
+                                </td>
+                                <td class="text-center">
+                                    <div class="btn-group btn-group-sm rounded shadow-sm border overflow-hidden">
+                                        <button class="btn btn-white border-0 px-3 py-2 text-primary bg-white hover-bg-light" title="Reschedule Match Frame"
+                                                data-bs-toggle="modal" data-bs-target="#rescheduleModal"
+                                                th:data-id="${appt.appointmentId}"
+                                                th:data-time="${appt.appointmentDateTime}"
+                                                th:data-duration="${appt.durationMinutes}"
+                                                onclick="populateRescheduleModal(this)">
+                                            <i class="fa-solid fa-clock-rotate-left"></i>
+                                        </button>
+                                        <form th:action="@{/receptionist/appointments/cancel/{id}(id=${appt.appointmentId})}" method="post" class="d-inline m-0" onsubmit="return confirm('Are you sure you want to flag this appointment record log as cancelled?');">
+                                            <button type="submit" class="btn btn-white border-0 px-3 py-2 text-danger bg-white hover-bg-light" title="Cancel Execution Row">
+                                                <i class="fa-solid fa-ban"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr id="noResultsRow" th:if="${#lists.isEmpty(appointments)}" style="display: table-row;">
+                                <td colspan="8" class="text-center py-5 text-muted fs-6 font-monospace fw-semibold bg-light-subtle">No active clinical dispatch schedule blocks matching current filtering configurations.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="modal fade" id="bookAppointmentModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form th:action="@{/receptionist/appointments/book}" method="post" class="modal-content border-0 shadow-lg" style="border-radius:14px;">
+                <div class="modal-header text-white border-0 py-3" style="background-color: var(--ijdes-navy-dark);">
+                    <h5 class="modal-title fw-bold font-monospace" style="font-size:1.05rem;"><i class="fa-solid fa-plus-circle me-2 text-warning"></i>New Operational Intake Booking</h5>
+                    <button type="button" class="btn-close btn-close-white shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body row g-3 p-4">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold text-secondary">Patient Registry ID (FK)</label>
+                        <input type="number" name="patientId" class="form-control form-control-sm border shadow-none" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold text-secondary">Assigned Practitioner ID (FK)</label>
+                        <input type="number" name="providerId" class="form-control form-control-sm border shadow-none" required>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-bold text-secondary">Execution Target Date & Time</label>
+                        <input type="datetime-local" name="appointmentDateTime" class="form-control form-control-sm border shadow-none" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold text-secondary">Duration Track (Minutes)</label>
+                        <input type="number" name="durationMinutes" class="form-control form-control-sm border shadow-none" value="30" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold text-secondary">Visit Classification Type</label>
+                        <input type="text" name="visitType" class="form-control form-control-sm border shadow-none" placeholder="e.g. CONSULTATION" value="CONSULTATION">
+                    </div>
+                </div>
+                <div class="modal-footer bg-light border-0 py-2">
+                    <button type="button" class="btn btn-secondary btn-sm fw-bold px-3 border-0" style="border-radius:6px;" data-bs-dismiss="modal">Abort</button>
+                    <button type="submit" class="btn btn-sm text-white fw-bold px-4 border-0" style="background-color: var(--ijdes-orange); border-radius:6px;">Confirm Booking</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal fade" id="rescheduleModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form id="rescheduleForm" method="post" class="modal-content border-0 shadow-lg" style="border-radius:14px;">
+                <div class="modal-header bg-secondary text-white border-0 py-3">
+                    <h5 class="modal-title fw-bold font-monospace" style="font-size:1.05rem;"><i class="fa-solid fa-clock-rotate-left me-2"></i>Reschedule Execution Calibration</h5>
+                    <button type="button" class="btn-close btn-close-white shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body row g-3 p-4">
+                    <div class="col-12">
+                        <label class="form-label small fw-bold text-secondary">Calibrate Target Date & Time</label>
+                        <input type="datetime-local" id="rescheduleDateTime" name="appointmentDateTime" class="form-control border shadow-none" required>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-bold text-secondary">Duration Metric Calibration (Minutes)</label>
+                        <input type="number" id="rescheduleDuration" name="durationMinutes" class="form-control border shadow-none" required>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light border-0 py-2">
+                    <button type="button" class="btn btn-sm btn-outline-secondary fw-bold px-3" data-bs-dismiss="modal">Dismiss</button>
+                    <button type="submit" class="btn btn-sm btn-dark text-white fw-bold px-4">Update Log Matrix</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function populateRescheduleModal(btnElement) {
+            const appointmentId = btnElement.getAttribute('data-id');
+            const currentDateTime = btnElement.getAttribute('data-time');
+            const currentDuration = btnElement.getAttribute('data-duration');
+
+            document.getElementById('rescheduleDateTime').value = currentDateTime;
+            document.getElementById('rescheduleDuration').value = currentDuration;
+            document.getElementById('rescheduleForm').action = '/receptionist/appointments/reschedule/' + appointmentId;
+        }
+
+        // PERFECT PATIENT ID & PROVIDER ID LIVE ENGINE FILTER LOGIC
+        document.addEventListener("DOMContentLoaded", function() {
+            const searchForm = document.getElementById('searchForm');
+            const searchInput = document.getElementById('searchQueryField');
+            const noResultsRow = document.getElementById('noResultsRow');
+
+            function performFilter() {
+                const query = searchInput.value.toLowerCase().trim();
+                const rows = document.querySelectorAll('.custom-table tbody tr:not(#noResultsRow)');
+                let visibleRowsCount = 0;
+
+                rows.forEach(row => {
+                    if (query === "") {
+                        row.style.setProperty('display', '', 'important');
+                        visibleRowsCount++;
+                    } else if (row.cells.length >= 3) { 
+                        const patientId = row.cells[1].textContent.toLowerCase().trim();
+                        const providerId = row.cells[2].textContent.toLowerCase().trim();
+
+                        if (patientId.includes(query) || providerId.includes(query)) {
+                            row.style.setProperty('display', '', 'important');
+                            visibleRowsCount++;
+                        } else {
+                            row.style.setProperty('display', 'none', 'important');
+                        }
+                    }
+                });
+
+                if (noResultsRow) {
+                    if (visibleRowsCount === 0) {
+                        noResultsRow.style.setProperty('display', 'table-row', 'important');
+                    } else {
+                        noResultsRow.style.setProperty('display', 'none', 'important');
+                    }
+                }
+            }
+            
+            if (searchForm && searchInput) {
+                // Initial check to filter page if value loaded from server context redirect
+                if (searchInput.value.trim() !== "") {
+                    performFilter();
+                }
+
+                searchForm.addEventListener('submit', function(e) {
+                    e.preventDefault(); // Stop complete layout resets
+                    performFilter();
+                });
+
+                // Clear live filters instantly if the input field is rolled back to empty
+                searchInput.addEventListener('input', function() {
+                    performFilter();
+                });
+            }
+        });
+    </script>
+</body>
+</html>  --> 

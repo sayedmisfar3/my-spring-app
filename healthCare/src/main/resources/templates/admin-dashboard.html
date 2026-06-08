@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IJDES Gateway | Administrative Enterprise Hub</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        :root {
+            --ijdes-navy-dark: #0c1a24;
+            --ijdes-navy-hover: #152936;
+            --ijdes-orange: #ff7a32;
+            --ijdes-bg: #f3f7f9;
+            --sidebar-width: 260px;
+            --card-shadow: 0 4px 20px rgba(120, 140, 160, 0.06);
+        }
+
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: var(--ijdes-bg);
+            color: #2c3a47; 
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        .app-sidebar { 
+            width: var(--sidebar-width); 
+            background-color: var(--ijdes-navy-dark); 
+            color: #ffffff; 
+            flex-shrink: 0; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: space-between; 
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1020;
+            border-right: 1px solid rgba(255,255,255,0.05);
+        }
+        .sidebar-brand-section { padding: 24px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid rgba(255,255,255,0.04); }
+        .brand-logo-text { font-weight: 800; font-size: 1.15rem; color: #ffffff; text-transform: uppercase; letter-spacing: 0.5px; }
+        .brand-logo-text span { color: var(--ijdes-orange); }
+        .sidebar-menu-heading { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 1.2px; color: #435b6c; padding: 24px 24px 8px 24px; font-weight: 700; }
+        .sidebar-nav-link { display: flex; align-items: center; padding: 12px 24px; color: #92a7b6; text-decoration: none; font-size: 0.88rem; font-weight: 600; transition: all 0.2s ease; }
+        .sidebar-nav-link:hover { background-color: var(--ijdes-navy-hover); color: #ffffff; }
+        .sidebar-nav-link.active { background-color: #112533; color: #ffffff; border-left: 4px solid var(--ijdes-orange); padding-left: 20px; }
+        .sidebar-nav-link i { width: 20px; margin-right: 10px; font-size: 0.95rem; opacity: 0.8; }
+        .logout-btn { background: transparent; border: none; color: #ff6b6b; font-size: 0.85rem; font-weight: 600; display: flex; align-items: center; gap: 8px; width: 100%; padding: 20px 24px; border-top: 1px solid rgba(255,255,255,0.04); text-decoration: none; transition: all 0.2s; cursor: pointer; }
+        .logout-btn:hover { background: rgba(255, 107, 107, 0.06); color: #ff6b6b; }
+
+        /* Central Workspace Viewport Framework */
+        .workspace-viewport { margin-left: var(--sidebar-width); padding: 32px; min-height: 100vh; }
+        
+        /* Fixed Top Administrative Center Header Alignment Box */
+        .admin-header-panel {
+            background: #ffffff;
+            border: 1px solid rgba(220, 228, 235, 0.6);
+            border-radius: 16px;
+            padding: 24px 32px;
+            box-shadow: var(--card-shadow);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .header-icon-box {
+            width: 44px;
+            height: 44px;
+            background-color: #f0f5f9;
+            color: #2a75a9;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .search-container {
+            position: relative;
+            min-width: 320px;
+        }
+        .search-container i {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+        }
+        .search-bar-custom {
+            border: 1px solid #cbd5e1;
+            padding: 12px 16px 12px 44px;
+            border-radius: 12px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            width: 100%;
+            transition: all 0.2s ease;
+        }
+        .search-bar-custom:focus {
+            border-color: var(--hospital-primary);
+            box-shadow: 0 0 0 3.5px rgba(15, 76, 92, 0.08);
+            outline: none;
+        }
+
+        /* Premium Content Box Cards */
+        .content-box-card { 
+            background: #ffffff;
+            border: 1px solid rgba(220, 228, 235, 0.7); 
+            border-radius: 18px; 
+            padding: 28px; 
+            box-shadow: var(--card-shadow);
+            height: 100%; 
+        }
+        .content-box-title { font-size: 1.05rem; font-weight: 700; color: #1a2833; margin-bottom: 24px; display: flex; align-items: center; gap: 10px; }
+        .content-box-title i { color: var(--ijdes-orange) !important; }
+
+        /* Metric KPI Structure */
+        .metric-card-wrapper { 
+            background: #ffffff;
+            border: 1px solid rgba(220, 228, 235, 0.7); 
+            border-radius: 16px; 
+            padding: 24px; 
+            box-shadow: var(--card-shadow);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.2s ease; 
+            height: 100%;
+        }
+        .metric-card-wrapper:hover { transform: translateY(-3px); box-shadow: 0 12px 20px -5px rgba(12,26,36,0.08); }
+        .metric-card-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            max-width: 70%;
+        }
+        .metric-card-label { 
+            font-size: 0.72rem; 
+            font-weight: 700; 
+            color: #728494; 
+            text-transform: uppercase; 
+            letter-spacing: 0.8px;
+            line-height: 1.3;
+        }
+        .metric-card-value { 
+            font-size: 1.85rem; 
+            font-weight: 800; 
+            color: #1a2833; 
+            letter-spacing: -0.02em;
+            margin: 0;
+        }
+        .metric-card-badge { 
+            width: 48px; 
+            height: 48px; 
+            border-radius: 12px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+        
+        /* Deployment Stats Boxes */
+        .deployment-stat-card {
+            background: #ffffff;
+            border: 1px solid rgba(220, 228, 235, 0.7);
+            border-radius: 14px;
+            padding: 16px;
+            box-shadow: var(--card-shadow);
+            transition: all 0.2s;
+        }
+        .deployment-stat-card:hover { border-color: var(--ijdes-orange); background-color: #fafcfd; }
+
+        /* Micro-UI Badges Custom Elements Mapping */
+        .role-pill { font-size: 0.7rem; font-weight: 700; padding: 6px 12px; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px; text-transform: uppercase; letter-spacing: 0.03em; }
+        .role-admin { background-color: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
+        .role-receptionist { background-color: #fce7f3; color: #9d174d; border: 1px solid #fbcfe8; }
+        .role-physician { background-color: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+        .role-nurse { background-color: #f3e8ff; color: #6b21a8; border: 1px solid #e9d5ff; }
+        .role-billing { background-color: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+        .role-pharmacist { background-color: #f4f4f5; color: #3f3f46; border: 1px solid #e4e4e7; }
+        
+        /* Action Utility Adjustments */
+        .btn-primary-custom { background: var(--ijdes-navy-dark); color: white; font-weight: 600; border: none; padding: 8px 18px; border-radius: 10px; transition: all 0.2s; }
+        .btn-primary-custom:hover { background: var(--ijdes-navy-hover); color: white; }
+
+        /* System Custom Notifications Alerts Framework */
+        .workflow-toast-item { border-radius: 14px; padding: 16px 24px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; font-weight: 500; border: 1px solid transparent; animation: fadeIn 0.3s ease; box-shadow: 0 4px 12px rgba(0,0,0,0.02); }
+        .workflow-toast-item code { background: rgba(0,0,0,0.05); padding: 2px 6px; border-radius: 4px; font-family: monospace; color: inherit; }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+        .table-responsive::-webkit-scrollbar { height: 6px; width: 6px; }
+        .table-responsive::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+    <div th:replace="_admin-sidebar :: adminSidebar('dashboard')"></div>
+
+    <div class="workspace-viewport">
+        
+        <div class="admin-header-panel mb-5">
+            <div class="d-flex align-items-center gap-3">
+                <div class="header-icon-box">
+                    <i class="fa-solid fa-sliders fa-lg"></i>
+                </div>
+                <div>
+                    <h1 class="mb-0" style="font-size: 1.35rem; font-weight: 800; color: #1a2833;">Administrative Center</h1>
+                    <p class="text-secondary m-0 small fw-medium mt-1">Live deployment metrics, security access scopes and multi-role operations.</p>
+                </div>
+            </div>
+            
+            <div class="d-flex align-items-center gap-3">
+                
+                <div th:if="${param.success}" class="alert alert-success py-2.5 px-3 m-0 shadow-sm rounded-3 small d-flex align-items-center gap-2 border-0" style="background-color: #dcfce7; color: #15803d; white-space: nowrap;">
+                    <i class="fa-solid fa-circle-check"></i> Profile provisioned!
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-5">
+            <div class="col-md-3">
+                <div class="metric-card-wrapper shadow-sm">
+                    <div class="metric-card-info">
+                        <span class="metric-card-label">Total Registered Patients</span>
+                        <h2 class="metric-card-value" th:text="${#numbers.formatInteger(totalPatients, 1, 'COMMA')}">4</h2>
+                    </div>
+                    <div class="metric-card-badge" style="background-color: rgba(15, 76, 92, 0.08); color: var(--hospital-primary);">
+                        <i class="fa-solid fa-hospital-user"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="metric-card-wrapper shadow-sm">
+                    <div class="metric-card-info">
+                        <span class="metric-card-label">Appointments Today</span>
+                        <h2 class="metric-card-value" th:text="${todaysAppointmentsCount}">0</h2>
+                    </div>
+                    <div class="metric-card-badge" style="background-color: rgba(16, 185, 129, 0.08); color: #10b981;">
+                        <i class="fa-solid fa-clock"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="metric-card-wrapper shadow-sm">
+                    <div class="metric-card-info">
+                        <span class="metric-card-label">Revenue (MTD)</span>
+                        <h2 class="metric-card-value" th:text="'₹' + ${#numbers.formatDecimal(revenueMTD, 1, 2)}">₹0.00</h2>
+                    </div>
+                    <div class="metric-card-badge" style="background-color: rgba(245, 158, 11, 0.08); color: var(--hospital-accent);">
+                        <i class="fa-solid fa-wallet"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="metric-card-wrapper shadow-sm">
+                    <div class="metric-card-info">
+                        <span class="metric-card-label">Active Medical Cases</span>
+                        <h2 class="metric-card-value" th:text="${activeCases}">4</h2>
+                    </div>
+                    <div class="metric-card-badge" style="background-color: rgba(239, 68, 68, 0.08); color: #ef4444;">
+                        <i class="fa-solid fa-heart-pulse"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h6 class="fw-bold text-uppercase text-secondary tracking-wider small mb-3" style="letter-spacing: 0.05em;">Enterprise Staff Deployment Matrix</h6>
+        <div class="row g-3 mb-5 text-center">
+            <div class="col"><div class="deployment-stat-card"><div class="text-muted small fw-bold">Admin</div><h4 class="fw-extrabold mt-2 mb-0 text-dark" style="font-weight:800;" th:text="${countAdmin}">1</h4></div></div>
+            <div class="col"><div class="deployment-stat-card"><div class="text-muted small fw-bold">Receptionist</div><h4 class="fw-extrabold mt-2 mb-0 text-dark" style="font-weight:800;" th:text="${countReceptionist}">2</h4></div></div>
+            <div class="col"><div class="deployment-stat-card"><div class="text-muted small fw-bold">Physician</div><h4 class="fw-extrabold mt-2 mb-0 text-dark" style="font-weight:800;" th:text="${countPhysician}">0</h4></div></div>
+            <div class="col"><div class="deployment-stat-card"><div class="text-muted small fw-bold">Nurse</div><h4 class="fw-extrabold mt-2 mb-0 text-dark" style="font-weight:800;" th:text="${countNurse}">0</h4></div></div>
+            <div class="col"><div class="deployment-stat-card"><div class="text-muted small fw-bold">Billing Clerk</div><h4 class="fw-extrabold mt-2 mb-0 text-dark" style="font-weight:800;" th:text="${countBilling}">0</h4></div></div>
+            <div class="col"><div class="deployment-stat-card"><div class="text-muted small fw-bold">Pharmacist</div><h4 class="fw-extrabold mt-2 mb-0 text-dark" style="font-weight:800;" th:text="${countPharmacist}">0</h4></div></div>
+        </div>
+
+        <div class="row g-4 mb-5">
+            <div class="col-md-6">
+                <div class="content-box-card">
+                    <div class="content-box-title"><i class="fa-solid fa-chart-bar text-primary"></i> Weekly Scheduling Trajectory</div>
+                    <canvas id="weeklyTimelineChart" height="135"></canvas>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="content-box-card">
+                    <div class="content-box-title"><i class="fa-solid fa-chart-line text-success"></i> Annual Consolidated Revenue Stream</div>
+                    <canvas id="revenueTrendChart" height="135"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-5">
+            <div class="col-md-7">
+                <div class="content-box-card">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div class="content-box-title m-0"><i class="fa-solid fa-shield-halved text-info"></i> Authorized Access Directory</div>
+                        <a href="/admin/register-role" class="btn btn-sm btn-primary-custom rounded-pill px-3"><i class="fa-solid fa-plus small me-1"></i> Provision Staff</a>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr class="table-light text-secondary small" style="--bs-table-bg: #f8fafc;">
+                                    <th class="py-3">Staff Identity Name</th>
+                                    <th class="py-3">Security Handle</th>
+                                    <th class="py-3">Corporate Mail Axis</th>
+                                    <th class="py-3">Assigned Role Mapping</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="staff : ${allStaffProfiles}">
+                                    <td class="fw-bold text-slate-800" th:text="${staff.fullName}">System Admin Account</td>
+                                    <td class="text-secondary font-monospace small" th:text="${staff.username}">admin</td>
+                                    <td class="text-muted small" th:text="${staff.email}">admin@clinic.com</td>
+                                    <td>
+                                        <span th:text="${staff.role}" 
+                                              th:classappend="${staff.role == 'ROLE_ADMIN' ? 'role-admin' : 
+                                                               (staff.role == 'ROLE_RECEPTIONIST' ? 'role-receptionist' : 
+                                                               (staff.role == 'ROLE_PHYSICIAN' ? 'role-physician' : 
+                                                               (staff.role == 'ROLE_NURSE' ? 'role-nurse' : 
+                                                               (staff.role == 'ROLE_BILLING_CLERK' ? 'role-billing' : 'role-pharmacist'))))}"
+                                              class="role-pill">ROLE_ADMIN</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-5">
+                <div class="content-box-card">
+                    <div class="content-box-title"><i class="fa-solid fa-pie-chart text-warning"></i> Departmental Patient Volumes</div>
+                    <div class="mb-4" style="max-height: 200px; display: flex; justify-content: center;">
+                        <canvas id="deptDistributionChart"></canvas>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center border-top border-slate-200 pt-3 mb-3">
+                        <h6 class="fw-bold text-slate-800 m-0" style="font-size: 0.9rem;">Live Operational Registry (Today)</h6>
+                        <a href="/ui/appointments" class="text-decoration-none small fw-bold text-primary">Full Desk <i class="fa-solid fa-arrow-right ms-1 small"></i></a>
+                    </div>
+                    <div class="table-responsive" style="max-height: 220px; overflow-y: auto;">
+                        <table class="table table-hover align-middle mb-0">
+                            <tbody>
+                                <tr th:each="appt : ${appointments}">
+                                    <td class="small fw-bold text-slate-700" th:text="'Patient ID: ' + ${appt.patientId}">ID</td>
+                                    <td class="text-muted small" th:text="${#temporals.format(appt.appointmentDateTime, 'hh:mm a')}">09:00 AM</td>
+                                    <td class="small text-slate-600 fw-medium" th:text="${appt.visitType}">Consultation</td>
+                                    <td class="text-end">
+                                        <span th:if="${appt.status.name() == 'SCHEDULED'}" class="badge bg-warning text-dark rounded-pill px-2.5">Scheduled</span>
+                                        <span th:if="${appt.status.name() == 'CHECKED_IN'}" class="badge bg-primary rounded-pill px-2.5">Checked In</span>
+                                        <span th:if="${appt.status.name() == 'COMPLETED'}" class="badge bg-success rounded-pill px-2.5">Completed</span>
+                                        <span th:if="${appt.status.name() == 'CANCELLED'}" class="badge bg-danger rounded-pill px-2.5">Cancelled</span>
+                                    </td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(appointments)}">
+                                    <td colspan="4" class="text-center text-muted py-4 small fw-medium">No active appointments in queue for today.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        
+
+    </div>
+
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        const weeklyMetricsArray = [[${weeklyData}]];
+        const financialRevenueTrendArray = [[${revenueValues}]];
+        const dynamicDeptLabelsArray = [[${deptLabels}]];
+        const dynamicDeptValuesArray = [[${deptValues}]];
+
+        new Chart(document.getElementById('weeklyTimelineChart'), {
+            type: 'bar',
+            data: {
+                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                datasets: [{
+                    data: weeklyMetricsArray,
+                    backgroundColor: '#0f4c5c',
+                    hoverBackgroundColor: '#0a252c',
+                    borderRadius: 6
+                }]
+            },
+            options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: '#e2e8f0' } }, x: { grid: { display: false } } } }
+        });
+
+        new Chart(document.getElementById('revenueTrendChart'), {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                datasets: [{
+                    data: financialRevenueTrendArray,
+                    borderColor: '#e36414',
+                    backgroundColor: 'rgba(227, 100, 20, 0.04)',
+                    tension: 0.2,
+                    fill: true
+                }]
+            },
+            options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { grid: { color: '#e2e8f0' } }, x: { grid: { color: '#e2e8f0' } } } }
+        });
+
+        new Chart(document.getElementById('deptDistributionChart'), {
+            type: 'doughnut',
+            data: {
+                labels: dynamicDeptLabelsArray.length ? dynamicDeptLabelsArray : ['General Practice'],
+                datasets: [{
+                    data: dynamicDeptValuesArray.length ? dynamicDeptValuesArray : [1],
+                    backgroundColor: ['#0f4c5c', '#e36414', '#fb8b24', '#8b5cf6', '#ef4444'],
+                    borderWidth: 2,
+                    borderColor: '#ffffff'
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11, family: 'Plus Jakarta Sans' } } } }, cutout: '75%' }
+        });
+        /*]]>*/
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

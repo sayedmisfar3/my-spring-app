@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IJDES Gateway | Patient Enterprise Roster</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght=300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --ijdes-navy-dark: #0c1a24;
+            --ijdes-navy-hover: #152936;
+            --ijdes-orange: #ff7a32;
+            --ijdes-bg: #f3f7f9;
+            --sidebar-width: 260px;
+            --card-shadow: 0 4px 20px rgba(120, 140, 160, 0.06);
+        }
+        body { background-color: var(--ijdes-bg); font-family: 'Plus Jakarta Sans', sans-serif; color: #2c3a47; overflow-x: hidden; min-height: 100vh; }
+
+        .app-sidebar { width: var(--sidebar-width); background-color: var(--ijdes-navy-dark); color: #ffffff; flex-shrink: 0; display: flex; flex-direction: column; justify-content: space-between; height: 100vh; position: fixed; top: 0; left: 0; z-index: 1020; border-right: 1px solid rgba(255,255,255,0.05); }
+        .sidebar-brand-section { padding: 24px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid rgba(255,255,255,0.04); }
+        .brand-logo-text { font-weight: 800; font-size: 1.15rem; color: #ffffff; text-transform: uppercase; letter-spacing: 0.5px; }
+        .brand-logo-text span { color: var(--ijdes-orange); }
+        .sidebar-menu-heading { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 1.2px; color: #435b6c; padding: 24px 24px 8px 24px; font-weight: 700; }
+        .sidebar-nav-link { display: flex; align-items: center; padding: 12px 24px; color: #92a7b6; text-decoration: none; font-size: 0.88rem; font-weight: 600; transition: all 0.2s ease; }
+        .sidebar-nav-link:hover { background-color: var(--ijdes-navy-hover); color: #ffffff; }
+        .sidebar-nav-link.active { background-color: #112533; color: #ffffff; border-left: 4px solid var(--ijdes-orange); padding-left: 20px; }
+        .sidebar-nav-link i { width: 20px; margin-right: 10px; font-size: 0.95rem; opacity: 0.8; }
+        .logout-btn { background: transparent; border: none; color: #ff6b6b; font-size: 0.85rem; font-weight: 600; display: flex; align-items: center; gap: 8px; width: 100%; padding: 20px 24px; border-top: 1px solid rgba(255,255,255,0.04); text-decoration: none; transition: all 0.2s; cursor: pointer; }
+        .logout-btn:hover { background: rgba(255, 107, 107, 0.06); color: #ff6b6b; }
+
+        .workspace-viewport { margin-left: var(--sidebar-width); padding: 32px; min-height: 100vh; }
+        
+        .admin-header-panel { background: #ffffff; border: 1px solid rgba(220,228,235,0.6); border-radius: 16px; padding: 24px 32px; box-shadow: var(--card-shadow); display: flex; align-items: center; justify-content: space-between; }
+        .header-icon-box { width: 44px; height: 44px; background-color: #f0f5f9; color: #2a75a9; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .search-container { position: relative; min-width: 360px; }
+        .search-container i { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: #94a3b8; }
+        .search-bar-custom { border: 1px solid #cbd5e1; padding: 12px 16px 12px 44px; border-radius: 12px; font-size: 0.875rem; font-weight: 500; width: 100%; transition: all 0.2s ease; }
+        .search-bar-custom:focus { border-color: var(--ijdes-navy-dark); box-shadow: 0 0 0 3.5px rgba(12, 26, 36, 0.08); outline: none; }
+
+        .content-box-card { 
+            background: #ffffff;
+            border: 1px solid #e2e8f0; 
+            border-radius: 20px; 
+            padding: 28px; 
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02), 0 2px 4px -1px rgba(0, 0, 0, 0.01);
+            height: 100%; 
+        }
+        .timeline-badge-header {
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 24px;
+            padding: 6px 14px;
+            border-radius: 20px;
+        }
+        .badge-present { background-color: #e0f2fe; color: #0369a1; }
+
+        .role-pill { font-size: 0.7rem; font-weight: 700; padding: 6px 12px; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px; text-transform: uppercase; letter-spacing: 0.03em; }
+        .gender-male { background-color: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
+        .gender-female { background-color: #fce7f3; color: #9d174d; border: 1px solid #fbcfe8; }
+        .gender-other { background-color: #f4f4f5; color: #3f3f46; border: 1px solid #e4e4e7; }
+        
+        /* Clear Insurance Badge Layouts */
+        .ins-pill { font-size: 0.72rem; font-weight: 700; padding: 5px 12px; border-radius: 6px; display: inline-flex; align-items: center; gap: 6px; text-transform: uppercase; letter-spacing: 0.02em; }
+        .ins-covered { background-color: #dcfce7; color: #14532d; border: 1px solid #bbf7d0; }
+        .ins-selfpay { background-color: #fee2e2; color: #7f1d1d; border: 1px solid #fca5a5; }
+
+        .status-pill { font-size: 0.75rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; text-transform: uppercase; }
+        .status-active { background-color: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+        
+        .encounter-table th {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            color: #64748b;
+            letter-spacing: 0.05em;
+            padding: 14px 16px;
+            background-color: #f8fafc;
+        }
+        .encounter-table td {
+            padding: 16px;
+            font-size: 0.875rem;
+            color: #334155;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .workflow-toast-item { border-radius: 14px; padding: 16px 24px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; font-weight: 500; border: 1px solid transparent; box-shadow: 0 4px 12px rgba(0,0,0,0.02); }
+        .table-responsive::-webkit-scrollbar { height: 6px; width: 6px; }
+        .table-responsive::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+    <div th:replace="_admin-sidebar :: adminSidebar('patient-roster')"></div>
+
+    <div class="workspace-viewport">
+        
+        <div class="admin-header-panel mb-5">
+            <div class="d-flex align-items-center gap-3">
+                <div class="header-icon-box">
+                    <i class="fa-solid fa-user-injured fa-lg"></i>
+                </div>
+                <div>
+                    <h1 class="mb-0" style="font-size: 1.65rem; font-weight: 800; color: var(--hospital-dark); letter-spacing: -0.02em;">Patient Roster</h1>
+                </div>
+            </div>
+            
+            <div class="search-container">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="rosterSearchInput" class="search-bar-custom" placeholder="Filter roster rows by identity parameters instantly..." onkeyup="executeRosterSearch()">
+            </div>
+        </div>
+
+        <div class="content-box-card">
+            <div class="timeline-badge-header badge-present">
+                <i class="fa-solid fa-database"></i> Patient Tracking Records
+            </div>
+            
+            <div class="table-responsive">
+                <table class="table align-middle encounter-table m-0" id="patientRosterTable">
+                    <thead>
+                        <tr>
+                            <th>Patient ID</th>
+                            <th>Full Identity Name</th>
+                            <th>Gender Scope</th>
+                            <th>Date of Birth</th>
+                            <th>Contact Phone</th>
+                            <th>Corporate Mail Axis</th>
+                            <th>Residential Address</th>
+                            <th>Insurance Coverage</th>
+                            <th class="text-end">Lifecycle State</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="patient : ${patients}">
+                            <td class="font-monospace fw-bold text-secondary" th:text="'#' + ${patient.patientId}">#1</td>
+                            <td>
+                                <div class="fw-bold text-dark" th:text="${patient.firstName + ' ' + patient.lastName}">John Doe</div>
+                                <span class="text-muted d-block font-monospace" style="font-size: 0.72rem;" th:text="'MRN: ' + ${patient.medicalRecordNumber}">MRN-100</span>
+                            </td>
+                            <td>
+                                <span th:text="${patient.gender}" 
+                                      th:classappend="${patient.gender == 'Male' || patient.gender == 'MALE' ? 'gender-male' : (patient.gender == 'Female' || patient.gender == 'FEMALE' ? 'gender-female' : 'gender-other')}"
+                                      class="role-pill">MALE</span>
+                            </td>
+                            <td class="font-monospace text-primary fw-semibold" th:text="${#temporals.format(patient.dateOfBirth, 'yyyy-MM-dd')}">1990-01-01</td>
+                            <td class="text-secondary font-monospace fw-medium" th:text="${patient.phone}">1234567890</td>
+                            <td class="text-muted small" th:text="${patient.email}">john@example.com</td>
+                            <td class="text-secondary small" style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" th:text="${patient.address}" th:title="${patient.address}">123 Main St</td>
+                            <td>
+                                <div th:if="${patient.insured != null and patient.insured.equalsIgnoreCase('Yes')}">
+                                    <span class="ins-pill ins-covered mb-1">
+                                        <i class="fa-solid fa-shield-halved"></i> Insured
+                                    </span>
+                                    <span class="d-block text-muted small font-monospace" style="font-size: 0.75rem;" th:text="${patient.insuranceName}">Provider Name</span>
+                                </div>
+                                <div th:if="${patient.insured == null or !patient.insured.equalsIgnoreCase('Yes')}">
+                                    <span class="ins-pill ins-selfpay">
+                                        <i class="fa-solid fa-ban"></i> Not Insured
+                                    </span>
+                                </div>
+                            </td>
+                            <td class="text-end">
+                                <span class="status-pill status-active fw-bold shadow-sm" th:text="${patient.status != null ? patient.status : 'REGISTERED'}">REGISTERED</span>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(patients)}" id="emptyStateRow">
+                            <td colspan="9" class="text-center text-muted py-5 small font-monospace">
+                                <i class="fa-solid fa-folder-open d-block fs-2 mb-2 text-slate-300"></i> No registered patient tracking records found.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        
+
+    </div>
+
+    <script th:inline="javascript">
+        function executeRosterSearch() {
+            const query = document.getElementById("rosterSearchInput").value.toLowerCase().trim();
+            const tableRows = document.querySelectorAll("#patientRosterTable tbody tr:not(#emptyStateRow)");
+            let itemsFound = 0;
+
+            tableRows.forEach(row => {
+                const cells = row.querySelectorAll("td");
+                const patientId = cells[0] ? cells[0].textContent.replace('#', '').trim().toLowerCase() : "";
+                const patientName = cells[1] ? cells[1].querySelector(".fw-bold").textContent.toLowerCase() : "";
+                
+                if (patientId === query || patientName.includes(query) || query === "") {
+                    row.style.display = "";
+                    itemsFound++;
+                } else {
+                    row.style.display = "none";
+                }
+            });
+
+            const fallbackRow = document.getElementById("emptyStateRow");
+            if (fallbackRow) {
+                fallbackRow.style.display = (itemsFound === 0 && tableRows.length > 0) ? "" : "none";
+            }
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

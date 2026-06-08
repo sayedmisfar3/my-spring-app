@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IJDES System | Clinical Notes Routing Desk</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght=400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --ijdes-navy-dark: #0c1a24;
+            --ijdes-navy-hover: #152936;
+            --ijdes-orange: #ff7a32;
+            --ijdes-bg: #f3f7f9;
+            --sidebar-width: 260px;
+            --card-shadow: 0 4px 20px rgba(120, 140, 160, 0.06);
+            --ijdes-teal: #0d9488;
+        }
+        body { background-color: var(--ijdes-bg); font-family: 'Plus Jakarta Sans', sans-serif; color: #2c3a47; overflow-x: hidden; min-height: 100vh; }
+        .app-wrapper { display: flex; min-height: 100vh; width: 100vw; }
+        
+        .app-sidebar { width: var(--sidebar-width); background-color: var(--ijdes-navy-dark); color: #ffffff; flex-shrink: 0; display: flex; flex-direction: column; justify-content: space-between; min-height: 100vh; position: sticky; top: 0; z-index: 1020; border-right: 1px solid rgba(255,255,255,0.05); align-self: flex-start; height: 100vh; }
+        .sidebar-brand-section { padding: 24px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid rgba(255,255,255,0.04); }
+        .brand-logo-text { font-weight: 800; font-size: 1.15rem; color: #ffffff; text-transform: uppercase; letter-spacing: 0.5px; }
+        .brand-logo-text span { color: var(--ijdes-orange); }
+        .sidebar-menu-heading { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 1.2px; color: #435b6c; padding: 24px 24px 8px 24px; font-weight: 700; }
+        .sidebar-nav-link { display: flex; align-items: center; padding: 12px 24px; color: #92a7b6; text-decoration: none; font-size: 0.88rem; font-weight: 600; transition: all 0.2s ease; }
+        .sidebar-nav-link:hover { background-color: var(--ijdes-navy-hover); color: #ffffff; }
+        .sidebar-nav-link.active { background-color: #112533; color: #ffffff; border-left: 4px solid var(--ijdes-orange); padding-left: 20px; }
+        .sidebar-nav-link i { width: 20px; margin-right: 10px; font-size: 0.95rem; opacity: 0.8; }
+        .logout-btn { background: transparent; border: none; color: #ff6b6b; font-size: 0.85rem; font-weight: 600; display: flex; align-items: center; gap: 8px; width: 100%; padding: 20px 24px; border-top: 1px solid rgba(255,255,255,0.04); text-decoration: none; transition: all 0.2s; }
+        .logout-btn:hover { background: rgba(255, 107, 107, 0.06); color: #ff6b6b; }
+
+        .main-content-workspace { flex-grow: 1; padding: 32px; min-height: 100vh; display: flex; flex-direction: column; }
+        .workspace-split-row { display: flex; flex-direction: column; gap: 24px; flex-grow: 1; }
+        
+        .queue-pane { min-width: 0; display: flex; flex-direction: column; }
+        .nav-tabs-custom { display: flex; border-bottom: 2px solid #e2e8f0; margin-bottom: 16px; gap: 8px; }
+        .nav-link-custom { border: none; background: transparent; padding: 10px 20px; font-weight: 700; font-size: 0.88rem; color: #64748b; text-decoration: none; position: relative; transition: all 0.2s; }
+        .nav-link-custom.active { color: var(--ijdes-navy-dark); }
+        .nav-link-custom.active::after { content: ''; position: absolute; bottom: -2px; left: 0; right: 0; height: 2px; background-color: var(--ijdes-orange); }
+        .badge-count { font-size: 0.72rem; padding: 2px 8px; border-radius: 20px; font-weight: 800; margin-left: 6px; }
+        .bg-incomplete { background-color: #ffebe0; color: #e06323; }
+        .bg-completed { background-color: #e0f2fe; color: #0369a1; }
+        
+        .registry-container-card { background: #ffffff; border-radius: 18px; box-shadow: var(--card-shadow); border: 1px solid rgba(220, 228, 235, 0.7); overflow: hidden; display: flex; flex-direction: column; }
+        .table-scroll-box { flex-grow: 1; }
+        .custom-table th { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.8px; color: #728494; font-weight: 700; padding: 16px 20px; background-color: #fafbfc; border-bottom: 1px solid #edf2f6; position: sticky; top: 0; z-index: 10; }
+        .custom-table td { padding: 16px 20px; color: #384c5c; font-size: 0.88rem; border-bottom: 1px solid #edf2f6; font-weight: 500; }
+        .row-selected { background-color: #f0f7fc !important; border-left: 4px solid var(--ijdes-teal); }
+
+        .emr-notes-pane { background: #ffffff; border-radius: 18px; box-shadow: var(--card-shadow); border: 1px solid rgba(220, 228, 235, 0.7); display: flex; flex-direction: column; overflow: hidden; }
+        .emr-scroll-container { flex-grow: 1; padding: 24px; }
+        
+        .emr-section-title { font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: #64748b; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+        .emr-data-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 24px; }
+        .emr-data-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; }
+        .emr-data-label { font-size: 0.65rem; text-transform: uppercase; color: #94a3b8; font-weight: 700; display: block; margin-bottom: 2px; }
+        .emr-data-val { font-size: 0.88rem; font-weight: 600; color: #334155; }
+        
+        .physician-notes-box { background: #f0fdfa; border: 1px solid #ccfbf1; border-left: 4px solid var(--ijdes-teal); border-radius: 10px; padding: 16px; margin-bottom: 24px; }
+        
+        .form-label-custom { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--ijdes-navy-dark); letter-spacing: 0.5px; }
+        .textarea-custom { border: 1px solid #cbd5e1; border-radius: 10px; font-size: 0.88rem; padding: 12px; resize: none; width: 100%; }
+        .textarea-custom:focus { outline: none; border-color: var(--ijdes-orange); box-shadow: 0 0 0 3px rgba(255, 122, 50, 0.12); }
+        
+        .admin-banner-card { background: #ffffff; border-radius: 16px; padding: 24px 32px; box-shadow: var(--card-shadow); margin-bottom: 24px; border: 1px solid rgba(220, 228, 235, 0.6); flex-shrink: 0; }
+        .banner-icon-box { width: 44px; height: 44px; background-color: #f0f5f9; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: var(--ijdes-teal); font-size: 1.1rem; }
+        .btn-action-trigger { font-weight: 600; font-size: 0.82rem; padding: 8px 16px; border-radius: 8px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s; }
+        .btn-view-emr { background-color: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+        .btn-view-emr:hover { background-color: #e2e8f0; color: #1e293b; }
+        .btn-submit-notes { background-color: var(--ijdes-orange); color: #ffffff; border: none; }
+        .btn-submit-notes:hover { background-color: #e06323; color: #ffffff; }
+    </style>
+</head>
+<body>
+    <div class="app-wrapper">
+        <aside class="app-sidebar">
+            <div class="d-flex flex-column w-100">
+                <div class="sidebar-brand-section">
+                    <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ff7a32' width='24' height='24'><path d='M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z'/></svg>" alt="logo">
+                    <div class="brand-logo-text">IJDES CLINICAL SYSTEM</div>
+                </div>
+                <div class="sidebar-menu-heading">Clinical Operations</div>
+                <a th:href="@{/nurse/desk}" class="sidebar-nav-link"><i class="fas fa-heartbeat"></i> Patient Intake Desk</a>
+                <a th:href="@{/nurse/clinical-notes}" class="sidebar-nav-link active"><i class="fa-solid fa-file-medical"></i> Clinical Notes Desk</a>
+            </div>
+            <form th:action="@{/logout}" method="post" class="m-0 w-100">
+                <button type="submit" class="logout-btn"><i class="fas fa-power-off"></i> Logout</button>
+            </form>
+        </aside>
+
+        <main class="main-content-workspace">
+            <div class="admin-banner-card d-flex flex-wrap justify-content-between align-items-center gap-4">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="banner-icon-box shadow-sm"><i class="fa-solid fa-notes-medical"></i></div>
+                    <div>
+                        <h4 class="fw-bold m-0" style="color: #1a2833; font-size: 1.35rem;">Post-Consultation Clinical Notes Desk</h4>
+                        <p class="text-muted m-0 mt-1" style="font-size: 0.82rem;">Review completed physician EMR entries and record final care documentation</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="workspace-split-row">
+
+                <div class="emr-notes-pane" th:if="${selectedAppointment != null}">
+                    <div class="d-flex flex-column h-100">
+                        <div class="p-3 bg-dark text-white d-flex justify-content-between align-items-center" style="border-top-left-radius:16px; border-top-right-radius:16px; flex-shrink: 0;">
+                            <span class="fw-bold small text-uppercase">
+                                <i class="fa-solid fa-file-invoice-dollar me-2" style="color: var(--ijdes-orange);"></i>
+                                Active Medical Record (Patient #<span th:text="${selectedAppointment.patientId}">0</span>)
+                            </span>
+                            <div class="d-flex align-items-center gap-3">
+                                <span class="badge font-monospace" th:classappend="${activeTab == 'completed' ? 'bg-success' : 'bg-warning'}" th:text="${activeTab == 'completed' ? 'COMPLETED' : 'PENDING NURSE NOTES'}">STATUS</span>
+                                <a th:href="@{/nurse/clinical-notes(tab=${activeTab})}" class="btn btn-sm btn-outline-light fw-bold" style="font-size: 0.78rem; border-radius: 8px;">
+                                    <i class="fa-solid fa-xmark me-1"></i> Close
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="emr-scroll-container">
+                            <div class="emr-section-title">
+                                <i class="fa-solid fa-heartbeat text-danger"></i> Triage Baseline Vitals Matrix
+                            </div>
+                            <div class="emr-data-grid">
+                                <div class="emr-data-card">
+                                    <span class="emr-data-label">Blood Pressure</span>
+                                    <span class="emr-data-val" th:text="${vitalsRecord != null ? vitalsRecord.systolicBP + '/' + vitalsRecord.diastolicBP : 'N/A'}">120/80</span>
+                                </div>
+                                <div class="emr-data-card">
+                                    <span class="emr-data-label">Pulse / Heart Rate</span>
+                                    <span class="emr-data-val" th:text="${vitalsRecord != null ? vitalsRecord.heartRate + ' bpm' : 'N/A'}">72 bpm</span>
+                                </div>
+                                <div class="emr-data-card">
+                                    <span class="emr-data-label">Body Temperature</span>
+                                    <span class="emr-data-val" th:text="${vitalsRecord != null ? vitalsRecord.temperature + '°C' : 'N/A'}">36.6°C</span>
+                                </div>
+                                <div class="emr-data-card">
+                                    <span class="emr-data-label">Oxygen Levels (SpO2)</span>
+                                    <span class="emr-data-val" th:text="${vitalsRecord != null ? vitalsRecord.spo2 + '%' : 'N/A'}">98%</span>
+                                </div>
+                            </div>
+
+                            <div class="emr-section-title">
+                                <i class="fa-solid fa-user-md text-teal" style="color: var(--ijdes-teal);"></i> Physician Consult Diagnosis Findings
+                            </div>
+                            <div class="physician-notes-box">
+                                <div class="mb-2">
+                                    <span class="emr-data-label">Chief Complaint / Presenting Symptom Statement</span>
+                                    <div class="fw-semibold text-dark small" th:text="${derivedChiefComplaint}">Complaint summary parameters...</div>
+                                </div>
+                                <div class="mb-2 border-top pt-2 mt-2">
+                                    <span class="emr-data-label">Clinical Assessment / Diagnosis Notes</span>
+                                    <div class="fw-semibold text-dark small" th:text="${derivedDiagnosisNotes}">ICD diagnoses...</div>
+                                </div>
+                                <div class="border-top pt-2 mt-2">
+                                    <span class="emr-data-label">Formulated Treatment & Care Directives Plan</span>
+                                    <div class="fw-semibold text-dark small" th:text="${derivedTreatmentPlan}">Directives roadmap details...</div>
+                                </div>
+                            </div>
+
+                            <div class="emr-section-title">
+                                <i class="fa-solid fa-pen-clip text-warning"></i> Nurse Intake Administration Notes
+                            </div>
+                            
+                            <div th:if="${activeTab == 'completed'}" class="bg-light p-3 rounded border text-secondary small">
+                                <strong>Recorded Nurse Notes:</strong>
+                                <p class="m-0 mt-1 text-dark" style="font-style: italic;" th:text="${nurseNote != null ? nurseNote.noteText : 'No text content added.'}">Saved notes text data content.</p>
+                            </div>
+
+                            <form th:if="${activeTab == 'incomplete'}" th:action="@{/nurse/clinical-notes/save}" method="post" class="mt-2">
+                                <input type="hidden" name="appointmentId" th:value="${selectedAppointment.appointmentId}">
+                                <input type="hidden" name="tab" th:value="${activeTab}">
+                                
+                                <div class="mb-3">
+                                    <label class="form-label form-label-custom mb-1">Add Supplemental Observations / Care Notes</label>
+                                    <textarea name="nurseClinicalNotes" rows="4" class="textarea-custom" required
+                                              placeholder="Enter post-consult documentation, patient understanding verification, or instructional care notes here..."></textarea>
+                                </div>
+                                
+                                <button type="submit" class="btn-action-trigger btn-submit-notes w-100 justify-content-center shadow-sm">
+                                    <i class="fa-solid fa-cloud-arrow-up"></i> Commit Note & Finalize Intake Record
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="queue-pane" th:if="${selectedAppointment == null}">
+                    <div class="nav-tabs-custom">
+                        <a th:href="@{/nurse/clinical-notes(tab='incomplete')}" 
+                           class="nav-link-custom" th:classappend="${activeTab == 'incomplete' ? 'active' : ''}">
+                            Incomplete Queue 
+                            <span class="badge-count bg-incomplete" th:text="${incompleteCount != null ? incompleteCount : '0'}">4</span>
+                        </a>
+                        <a th:href="@{/nurse/clinical-notes(tab='completed')}" 
+                           class="nav-link-custom" th:classappend="${activeTab == 'completed' ? 'active' : ''}">
+                            Completed Matrix Logs 
+                            <span class="badge-count bg-completed" th:text="${completedCount != null ? completedCount : '0'}">12</span>
+                        </a>
+                    </div>
+
+                    <div class="registry-container-card">
+                        <div class="table-scroll-box">
+                            <table class="table table-hover align-middle m-0 custom-table">
+                                <thead>
+                                    <tr>
+                                        <th>Appt ID</th>
+                                        <th>Patient ID</th>
+                                        <th>Physician ID</th>
+                                        <th>Appointment Date &amp; Time</th>
+                                        <th class="text-center">Action Viewport</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="row : ${thAppointments}" 
+                                        th:classappend="${selectedAppointmentId == row.appointmentId ? 'row-selected' : ''}">
+                                        <td th:text="${row.appointmentId}" class="fw-bold text-secondary font-monospace">802</td>
+                                        <td class="fw-bold font-monospace" style="color: #2a75a9;" th:text="${row.patientId}">402</td>
+                                        <td class="font-monospace" th:text="${row.providerId}">205</td>
+                                        <td th:text="${row.appointmentDateTime != null ? #temporals.format(row.appointmentDateTime, 'yyyy-MM-dd HH:mm') : 'Recently'}" class="fw-semibold">2026-05-25 14:25</td>
+                                        <td class="text-center">
+                                            <a th:href="@{/nurse/clinical-notes(tab=${activeTab}, appointmentId=${row.appointmentId})}" 
+                                               class="btn-action-trigger btn-view-emr shadow-sm">
+                                                <i class="fa-solid fa-folder-open"></i> Open EMR Detail
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    <tr th:if="${#lists.isEmpty(thAppointments)}">
+                                        <td colspan="5" class="text-center py-5 text-muted small font-monospace">
+                                            No tracking items found inside this localized workspace tab view context.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+</body>
+</html>

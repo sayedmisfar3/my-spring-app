@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IJDES Gateway | Administrative Scheduling Desk</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --ijdes-navy-dark: #0c1a24;
+            --ijdes-navy-hover: #152936;
+            --ijdes-orange: #ff7a32;
+            --ijdes-bg: #f3f7f9;
+            --sidebar-width: 260px;
+            --card-shadow: 0 4px 20px rgba(120, 140, 160, 0.06);
+        }
+
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: var(--ijdes-bg); color: #2c3a47; min-height: 100vh; overflow-x: hidden; }
+
+        .app-sidebar { width: var(--sidebar-width); background-color: var(--ijdes-navy-dark); color: #ffffff; flex-shrink: 0; display: flex; flex-direction: column; justify-content: space-between; height: 100vh; position: fixed; top: 0; left: 0; z-index: 1020; border-right: 1px solid rgba(255,255,255,0.05); }
+        .sidebar-brand-section { padding: 24px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid rgba(255,255,255,0.04); }
+        .brand-logo-text { font-weight: 800; font-size: 1.15rem; color: #ffffff; text-transform: uppercase; letter-spacing: 0.5px; }
+        .brand-logo-text span { color: var(--ijdes-orange); }
+        .sidebar-menu-heading { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 1.2px; color: #435b6c; padding: 24px 24px 8px 24px; font-weight: 700; }
+        .sidebar-nav-link { display: flex; align-items: center; padding: 12px 24px; color: #92a7b6; text-decoration: none; font-size: 0.88rem; font-weight: 600; transition: all 0.2s ease; }
+        .sidebar-nav-link:hover { background-color: var(--ijdes-navy-hover); color: #ffffff; }
+        .sidebar-nav-link.active { background-color: #112533; color: #ffffff; border-left: 4px solid var(--ijdes-orange); padding-left: 20px; }
+        .sidebar-nav-link i { width: 20px; margin-right: 10px; font-size: 0.95rem; opacity: 0.8; }
+        .logout-btn { background: transparent; border: none; color: #ff6b6b; font-size: 0.85rem; font-weight: 600; display: flex; align-items: center; gap: 8px; width: 100%; padding: 20px 24px; border-top: 1px solid rgba(255,255,255,0.04); text-decoration: none; transition: all 0.2s; cursor: pointer; }
+        .logout-btn:hover { background: rgba(255, 107, 107, 0.06); color: #ff6b6b; }
+
+        .workspace-viewport { margin-left: var(--sidebar-width); padding: 32px; min-height: 100vh; }
+
+        .admin-header-panel { background: #ffffff; border: 1px solid rgba(220, 228, 235, 0.6); border-radius: 16px; padding: 24px 32px; box-shadow: var(--card-shadow); display: flex; align-items: center; justify-content: space-between; }
+        .header-icon-box { width: 44px; height: 44px; background-color: #f0f5f9; color: #2a75a9; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .search-container { position: relative; min-width: 340px; display: flex; align-items: center; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 4px 6px; }
+        .search-container:focus-within { border-color: var(--ijdes-orange); box-shadow: 0 0 0 3.5px rgba(255, 122, 50, 0.08); }
+        .search-bar-custom { border: none; padding: 8px 8px 8px 12px; font-size: 0.875rem; font-weight: 500; width: 100%; background: transparent; }
+        .search-bar-custom:focus { outline: none; }
+        .btn-search-submit { background-color: var(--ijdes-navy-dark); color: #ffffff; font-weight: 600; font-size: 0.82rem; padding: 8px 16px; border-radius: 8px; border: none; transition: background 0.2s; }
+        .btn-search-submit:hover { background-color: var(--ijdes-navy-hover); }
+
+        .metric-card-wrapper { background: #ffffff; border: 1px solid rgba(220,228,235,0.7); border-radius: 16px; padding: 24px; box-shadow: var(--card-shadow); display: flex; align-items: center; justify-content: space-between; transition: all 0.2s ease; height: 100%; }
+        .metric-card-wrapper:hover { transform: translateY(-3px); box-shadow: 0 12px 20px -5px rgba(12,26,36,0.08); }
+        .metric-card-info { display: flex; flex-direction: column; gap: 4px; max-width: 75%; }
+        .metric-card-label { font-size: 0.75rem; font-weight: 700; color: #728494; text-transform: uppercase; letter-spacing: 0.05em; line-height: 1.3; }
+        .metric-card-value { font-size: 1.85rem; font-weight: 800; color: #1a2833; letter-spacing: -0.02em; margin: 0; }
+        .metric-card-badge { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; flex-shrink: 0; }
+
+        .registry-container-card { background: #ffffff; border-radius: 18px; box-shadow: var(--card-shadow); border: 1px solid rgba(220,228,235,0.7); overflow: hidden; }
+        .registry-card-header { padding: 24px 32px; border-bottom: 1px solid #edf2f6; display: flex; justify-content: space-between; align-items: center; }
+        .custom-table th { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.8px; color: #728494; font-weight: 700; padding: 18px 24px; background-color: #fafbfc; border-bottom: 1px solid #edf2f6; }
+        .custom-table td { padding: 18px 24px; color: #384c5c; font-size: 0.9rem; border-bottom: 1px solid #edf2f6; font-weight: 500; }
+
+        .status-pill { font-size: 0.72rem; font-weight: 700; padding: 6px 12px; border-radius: 6px; text-transform: uppercase; display: inline-flex; align-items: center; gap: 5px; }
+        .pill-scheduled { background-color: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+        .pill-checkedin { background-color: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
+        .pill-completed { background-color: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+        .pill-cancelled { background-color: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+
+        .btn-action-view { background-color: #fafdfd; border: 1px solid #cbd5e1; color: #475569; font-weight: 600; font-size: 0.82rem; padding: 6px 14px; border-radius: 8px; transition: all 0.15s; }
+        .btn-action-view:hover { background-color: #f0f5f9; color: var(--ijdes-navy-dark); border-color: var(--ijdes-navy-dark); }
+
+        .btn-orange-action { background-color: var(--ijdes-orange); color: #ffffff; font-weight: 600; font-size: 0.8rem; padding: 8px 18px; border-radius: 8px; border: none; transition: all 0.2s; }
+        .btn-orange-action:hover { background-color: #e06323; color: #ffffff; }
+
+        .workflow-toast-item { border-radius: 14px; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; font-weight: 500; border: 1px solid transparent; box-shadow: 0 4px 12px rgba(0,0,0,0.02); }
+
+        .table-responsive::-webkit-scrollbar { height: 6px; width: 6px; }
+        .table-responsive::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+    <div th:replace="_admin-sidebar :: adminSidebar('appointments')"></div>
+
+    <div class="workspace-viewport">
+        
+        <div class="admin-header-panel mb-5">
+            <div class="d-flex align-items-center gap-3">
+                <div class="header-icon-box">
+                    <i class="fa-solid fa-calendar-check fa-lg"></i>
+                </div>
+                <div>
+                    <h1 class="mb-0" style="font-size: 1.65rem; font-weight: 800; color: var(--hospital-dark); letter-spacing: -0.02em;">Scheduling Desk</h1>
+                </div>
+            </div>
+            
+            <div class="d-flex align-items-center gap-3">
+                <form th:action="@{/ui/appointments}" method="get" class="search-container">
+                    <i class="fa-solid fa-magnifying-glass ps-2 text-muted"></i>
+                    <input type="text" name="searchQuery" class="search-bar-custom" placeholder="Search...">
+                    <button type="submit" class="btn-search-submit">Search</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-5">
+            <div class="col-md-12">
+                <div class="metric-card-wrapper shadow-sm w-100">
+                    <div class="metric-card-info d-flex flex-row align-items-center gap-2 flex-wrap">
+                        <span class="metric-card-value m-0">Total Appointments Booked Today:</span>
+                        
+                        <h2 class="metric-card-value m-0 px-2.5 py-0.5" 
+                            style="color: var(--hospital-accent, #fb8b24); display: inline-block;"
+                            th:text="${todaysAppointmentsCount != null ? todaysAppointmentsCount : '0'}">
+                            0
+                        </h2>
+                    </div>
+                    <div class="metric-card-badge" style="background-color: rgba(15, 76, 92, 0.08); color: var(--hospital-primary);">
+                        <i class="fa-solid fa-clipboard-list"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+            
+
+        <div class="registry-container-card mb-5">
+            <table class="table custom-table m-0">
+                <thead>
+                    <tr>
+                        <th>Patient ID</th>
+                        <th>Provider</th>
+                        <th>Date & Time</th>
+                        <th>Visit Type</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="appt : ${appointments}">
+                        <td>
+                            <span class="badge bg-light border text-dark font-monospace">PT-<span th:text="${appt.patientId}"></span></span>
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="fa-solid fa-user-doctor text-secondary small"></i>
+                                <span class="fw-bold text-slate-700" th:text="${appt.providerId}">PRV-09</span>
+                            </div>
+                        </td>
+                        <td class="fw-medium text-slate-600">
+                            <i class="fa-regular fa-clock me-1 text-muted small"></i>
+                            <span th:text="${#temporals.format(appt.appointmentDateTime, 'yyyy-MM-dd HH:mm')}">2026-05-19 14:30</span>
+                        </td>
+                        <td>
+                            <span class="badge text-uppercase font-monospace px-2 py-1 bg-light border text-secondary text-xs" style="font-size:0.75rem;" th:text="${appt.visitType}">CONSULTATION</span>
+                        </td>
+                        <td>
+                            <span class="status-pill" 
+                                  th:classappend="${appt.status.name() == 'CANCELLED' ? 'pill-cancelled' : 
+                                                   (appt.status.name() == 'COMPLETED' ? 'pill-completed' : 
+                                                   (appt.status.name() == 'CHECKED_IN' ? 'pill-checkedin' : 'pill-scheduled'))}">
+                                <i class="fa-solid fa-circle" style="font-size: 0.45rem;"></i>
+                                <span th:text="${appt.status}">SCHEDULED</span>
+                            </span>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(appointments)}">
+                        <td colspan="5" class="text-center text-muted py-5 small fw-medium">
+                            <i class="fa-solid fa-inbox d-block fs-3 mb-2 text-slate-300"></i>
+                            No active medical appointment listings found within system logs matching today's parameters.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

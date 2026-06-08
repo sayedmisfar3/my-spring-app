@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IJDES Gateway | Master Patient Registry</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <meta th:if="${_csrf}" name="_csrf" th:content="${_csrf.token}"/>
+    <meta th:if="${_csrf}" name="_csrf_header" th:content="${_csrf.headerName}"/>
+    
+    <style>
+        :root {
+            --ijdes-navy-dark: #0c1a24;
+            --ijdes-navy-hover: #152936;
+            --ijdes-orange: #ff7a32;
+            --ijdes-bg: #f3f7f9;
+            --sidebar-width: 260px;
+            --card-shadow: 0 4px 20px rgba(120, 140, 160, 0.08);
+        }
+        body { background-color: var(--ijdes-bg); font-family: 'Plus Jakarta Sans', sans-serif; overflow: hidden; color: #2c3a47; height: 100vh; }
+        .app-wrapper { display: flex; height: 100vh; width: 100vw; overflow: hidden; }
+        
+        .app-sidebar { 
+            width: var(--sidebar-width); 
+            background-color: var(--ijdes-navy-dark); 
+            color: #ffffff; 
+            flex-shrink: 0; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: space-between; 
+            z-index: 1020; 
+            border-right: 1px solid rgba(255,255,255,0.05); 
+            height: 100vh;
+            position: sticky;
+            top: 0;
+        }
+        .sidebar-brand-section { padding: 24px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid rgba(255,255,255,0.04); }
+        .brand-logo-text { font-weight: 800; font-size: 1.15rem; color: #ffffff; text-transform: uppercase; margin: 0; }
+        .brand-logo-text span { color: var(--ijdes-orange); }
+        .sidebar-menu-heading { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 1.2px; color: #435b6c; padding: 24px 24px 8px 24px; font-weight: 700; }
+        .sidebar-nav-link { display: flex; align-items: center; padding: 12px 24px; color: #92a7b6; text-decoration: none; font-size: 0.88rem; font-weight: 600; transition: all 0.2s ease; }
+        .sidebar-nav-link:hover { background-color: var(--ijdes-navy-hover); color: #ffffff; }
+        .sidebar-nav-link.active { background-color: #112533; color: #ffffff; border-left: 4px solid var(--ijdes-orange); padding-left: 20px; }
+        .sidebar-nav-link i { width: 22px; font-size: 1rem; margin-right: 12px; opacity: 0.8; }
+        
+        .main-content-workspace { flex-grow: 1; padding: 32px; background-color: var(--ijdes-bg); overflow-y: auto; overflow-x: auto; height: 100vh; }
+        .admin-banner-card { background: #ffffff; border-radius: 18px; padding: 24px 32px; box-shadow: var(--card-shadow); margin-bottom: 24px; border: 1px solid rgba(220, 228, 235, 0.7); }
+        .banner-icon-box { width: 46px; height: 46px; background-color: #f0f5f8; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #2a75a9; font-size: 1.2rem; }
+        
+        .search-container-box { background: #ffffff; border: 1px solid #dbe3e9; border-radius: 10px; padding: 4px 8px; width: 100%; max-width: 420px; transition: all 0.2s; }
+        .search-container-box:focus-within { border-color: var(--ijdes-orange); box-shadow: 0 0 0 3px rgba(255, 122, 50, 0.15); }
+        
+        .btn-orange-action { background-color: var(--ijdes-orange); color: #ffffff; font-weight: 600; font-size: 0.85rem; padding: 12px 24px; border-radius: 10px; border: none; transition: all 0.2s; text-decoration: none; }
+        .btn-orange-action:hover { background-color: #e06323; color: #ffffff; transform: translateY(-1px); }
+        .btn-provision { background-color: var(--ijdes-navy-dark); color: white; font-weight: 700; padding: 12px 32px; border-radius: 8px; border: none; font-size: 0.9rem; transition: background 0.2s; }
+        .btn-provision:hover { background-color: var(--ijdes-navy-hover); color: white; }
+        
+        .registry-container-card { background: #ffffff; border-radius: 18px; box-shadow: var(--card-shadow); border: 1px solid rgba(220, 228, 235, 0.7); overflow: hidden; }
+        .registry-card-header { padding: 24px 32px; border-bottom: 1px solid #edf2f6; display: flex; justify-content: space-between; align-items: center; background-color: #ffffff; }
+        .custom-table th { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.8px; color: #728494; font-weight: 700; padding: 16px 24px; background-color: #fafbfc; border-bottom: 1px solid #edf2f6; }
+        .custom-table td { padding: 18px 24px; color: #384c5c; font-size: 0.9rem; border-bottom: 1px solid #edf2f6; font-weight: 500; }
+        
+        .status-badge-container { position: relative; max-width: 115px; }
+        .catchy-status-dropdown { appearance: none; -webkit-appearance: none; width: 100%; font-size: 0.72rem; font-weight: 700; padding: 6px 24px 6px 14px; border-radius: 6px; border: 1px solid transparent; cursor: pointer; transition: all 0.15s; text-transform: uppercase; letter-spacing: 0.5px; }
+        .status-active-pill { background-color: #eaf8f0; color: #1b874b; border-color: #daf2e4; }
+        .status-inactive-pill { background-color: #fff0f0; color: #dd3333; border-color: #ffe0e0; }
+        .status-badge-container::after { content: '\f107'; font-family: 'Font Awesome 6 Free'; font-weight: 900; position: absolute; right: 12px; top: 50%; transform: translateY(-50%); pointer-events: none; opacity: 0.6; font-size: 0.75rem; }
+        
+        .logout-btn { background: transparent; border: none; color: #ff6b6b; font-size: 0.85rem; font-weight: 600; display: flex; align-items: center; gap: 8px; width: 100%; padding: 20px 24px; border-top: 1px solid rgba(255,255,255,0.04); text-decoration: none; cursor: pointer; }
+        .logout-btn:hover { background: rgba(255, 107, 107, 0.06); }
+    </style>
+</head>
+<body>
+    <div class="app-wrapper">
+        <aside class="app-sidebar">
+            <div class="d-flex flex-column w-100">
+                <div class="sidebar-brand-section">
+                    <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ff7a32' width='24' height='24'><path d='M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z'/></svg>" alt="logo">
+                    <div class="brand-logo-text"><span>IJDES</span> CLINICAL SYSTEM</div>
+                </div>
+                
+                <a th:href="@{/patientsui/list}" class="sidebar-nav-link active">
+                    <i class="fas fa-id-card-alt"></i> Master Patient Index
+                </a>
+				<a th:href="@{/receptionist/appointments}" class="sidebar-nav-link ">
+				                    <i class="fa-solid fa-calendar-check"></i> Appoinments
+				                </a>
+            </div>
+            
+            <form th:action="@{/logout}" method="post" class="m-0 w-100">
+                <button type="submit" class="logout-btn"><i class="fas fa-power-off"></i> Logout</button>
+            </form>
+        </aside>
+
+        <main class="main-content-workspace">
+            <div class="admin-banner-card d-flex flex-wrap justify-content-between align-items-center gap-4">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="banner-icon-box shadow-sm"><i class="fas fa-hospital-user"></i></div>
+                    <div>
+                        <h4 class="fw-bold m-0" style="color: #1a2833; font-size: 1.35rem;">Clinical Registry</h4>
+                        <p class="text-muted m-0 mt-1" style="font-size: 0.82rem;">
+                            Active Records Tracking Count: 
+                            <span class="badge px-2 py-1 font-monospace rounded" style="background-color: var(--ijdes-navy-dark); color: white;" th:text="${patients != null ? patients.size() : 0}">0</span>
+                        </p>
+                    </div>
+                </div>
+
+                <form th:action="@{/patientsui/search}" method="get" class="search-container-box d-flex align-items-center input-group border-0">
+                    <span class="bg-white border-0 ps-2 pe-1"><i class="fas fa-search text-muted"></i></span>
+                    <input type="text" name="searchTerm" th:value="${searchTerm}" class="form-control border-0 bg-transparent shadow-none form-control-sm" placeholder="Search profiles via ID or Naming records..." style="font-size: 0.88rem;">
+                    <button type="submit" class="btn btn-sm text-white rounded px-3 ms-2" style="background-color: var(--ijdes-navy-dark); font-size: 0.8rem; font-weight: 600;">Find</button>
+                    <a th:if="${searchTerm != null && !searchTerm.isEmpty()}" th:href="@{/patientsui/list}" class="btn text-secondary border-0 p-1 ms-1"><i class="fas fa-times-circle"></i></a>
+                </form>
+            </div>
+
+            <div class="registry-container-card">
+                <div class="registry-card-header flex-wrap gap-3">
+                    <div>
+                        <h5 class="fw-bold m-0" style="color: #1a2833; font-size: 1.05rem;">Master Patient Registry Index</h5>
+                        <p class="text-muted m-0" style="font-size: 0.78rem; margin-top: 2px;">Verified records logs for registered intake units</p>
+                    </div>
+                    <button class="btn btn-orange-action shadow-sm d-inline-flex align-items-center" data-bs-toggle="modal" data-bs-target="#intakeAdmissionModal">
+                        <i class="fas fa-user-plus me-2" style="font-size: 0.85rem;"></i>New Intake Admission
+                    </button>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle m-0 custom-table">
+                        <thead>
+                            <tr>
+                                <th>Registry ID</th>
+                                <th>Clinical MRN</th>
+                                <th>Patient Full Name</th>
+                                <th>Birthdate</th>
+                                <th class="text-center">Gender</th>
+                                <th>Contact Telemetry</th>
+                                <th>Email Route</th>
+                                <th class="text-center">Operational Status</th>
+                                <th class="text-center">System Link Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="patientItem : ${patients}">
+                                <td th:text="${patientItem.patientId}" class="fw-bold text-secondary font-monospace"></td>
+                                <td>
+                                    <span th:text="${patientItem.medicalRecordNumber}" class="fw-bold font-monospace text-dark"></span>
+                                </td>
+                                <td th:text="${patientItem.firstName + ' ' + patientItem.lastName}" class="fw-bold" style="color: #243442;"></td>
+                                <td th:text="${patientItem.dateOfBirth}" class="text-muted"></td>
+                                <td class="text-center"><span class="badge border text-dark bg-light px-2 py-1" th:text="${patientItem.gender}"></span></td>
+                                <td th:text="${patientItem.phone}" class="font-monospace"></td>
+                                <td th:text="${patientItem.email}" class="text-muted text-break"></td>
+                                <td class="text-center">
+                                    <div class="status-badge-container mx-auto">
+                                        <select th:id="'status-' + ${patientItem.patientId}" th:onchange="'changeStatusInline(' + ${patientItem.patientId} + ', this.value)'" class="catchy-status-dropdown" th:classappend="${patientItem.status == 'ACTIVE'} ? 'status-active-pill' : 'status-inactive-pill'">
+                                            <option value="ACTIVE" th:selected="${patientItem.status == 'ACTIVE'}">Active</option>
+                                            <option value="INACTIVE" th:selected="${patientItem.status == 'INACTIVE'}">Inactive</option>
+                                        </select>
+                                    </div>
+                                </td>
+                                <td class="text-center">
+                                    <div class="btn-group btn-group-sm rounded border bg-white overflow-hidden shadow-sm gap-1">
+                                        <a th:href="@{/patientsui/view/{id}(id=${patientItem.patientId})}" class="btn btn-light border-0 px-2 text-primary" title="View Patient Details">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a th:href="@{/patientsui/edit/{id}(id=${patientItem.patientId})}" class="btn btn-light border-0 px-2" title="Modify Parameters">
+                                            <i class="fas fa-edit" style="color: var(--ijdes-navy-dark);"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(patients)}">
+                                <td colspan="9" class="text-center py-5 text-muted font-monospace">No patient metadata indexes registered.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="modal fade" id="intakeAdmissionModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <form th:action="@{/patientsui/register}" th:object="${patient}" method="post" class="modal-content border-0 shadow-lg" style="border-radius:16px;">
+                <div class="modal-header text-white border-0 py-3" style="background-color: var(--ijdes-navy-dark);">
+                    <h5 class="modal-title fw-bold"><i class="fas fa-user-plus text-warning me-2"></i>Create Patient Registry File</h5>
+                    <button type="button" class="btn-close btn-close-white shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <p class="text-muted small mb-4">Assign secure operational credentials and system module parameters mappings layout below.</p>
+                    <div th:if="${#fields.hasAnyErrors()}" class="alert alert-danger">
+                        <ul>
+                            <li th:each="err : ${#fields.errors()}" th:text="${err}"></li>
+                        </ul>
+                    </div>
+                    <input type="hidden" th:field="*{status}" value="ACTIVE" />
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-dark small">First Name <span class="text-danger">*</span></label>
+                            <input type="text" th:field="*{firstName}" class="form-control form-control-sm" placeholder="e.g. Jonathan" required>
+                            <div th:if="${#fields.hasErrors('firstName')}" class="text-danger" th:errors="*{firstName}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-dark small">Last Name <span class="text-danger">*</span></label>
+                            <input type="text" th:field="*{lastName}" class="form-control form-control-sm" placeholder="e.g. Blair" required>
+                            <div th:if="${#fields.hasErrors('lastName')}" class="text-danger" th:errors="*{lastName}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-dark small">Medical Record Number (MRN) <span class="text-danger">*</span></label>
+                            <input type="text" th:field="*{medicalRecordNumber}" class="form-control form-control-sm" id="modalMedicalRecordNumber" placeholder="Letters + Numbers only (e.g. MRN0091)" required readonly>
+                            <div th:if="${#fields.hasErrors('medicalRecordNumber')}" class="text-danger" th:errors="*{medicalRecordNumber}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-dark small">Birthdate <span class="text-danger">*</span></label>
+                            <input type="date" th:field="*{dateOfBirth}" class="form-control form-control-sm" required>
+                            <div th:if="${#fields.hasErrors('dateOfBirth')}" class="text-danger" th:errors="*{dateOfBirth}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-dark small">Gender Selection <span class="text-danger">*</span></label>
+                            <select th:field="*{gender}" class="form-select form-select-sm" required>
+                                <option value="M">Male</option>
+                                <option value="F">Female</option>
+                                <option value="O">Other</option>
+                            </select>
+                            <div th:if="${#fields.hasErrors('gender')}" class="text-danger" th:errors="*{gender}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-dark small">Contact Telemetry (Phone) <span class="text-danger">*</span></label>
+                            <input type="text" th:field="*{phone}" class="form-control form-control-sm" placeholder="Exactly 10 numbers, no dashes " pattern="[0-9]{10}" title="Phone number must be exactly 10 digits" required>
+                            <div th:if="${#fields.hasErrors('phone')}" class="text-danger" th:errors="*{phone}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-dark small">Insured <span class="text-danger">*</span></label>
+                            <select th:field="*{insured}" class="form-select form-select-sm" id="modalInsuredSelect" required onchange="toggleInsuranceFields()">
+                                <option value="No">No</option>
+                                <option value="Yes">Yes</option>
+                            </select>
+                            <div th:if="${#fields.hasErrors('insured')}" class="text-danger" th:errors="*{insured}"></div>
+                        </div>
+                        <div class="col-md-6" id="modalInsuranceCarrierDiv" style="display:none;">
+                            <label class="form-label fw-bold text-dark small"><i class="fas fa-shield-alt text-muted me-1"></i> Insurance Payor Carrier</label>
+                            <select th:field="*{primaryInsuranceId}" class="form-select form-select-sm" id="modalInsuranceCarrierSelect">
+                                <option value="">-- Select Insurance --</option>
+                                <option th:each="ins : ${insuranceList}" th:value="${ins.insuranceId}" th:text="${ins.insurerName}"></option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold text-dark small">Email Address Route <span class="text-danger">*</span></label>
+                            <input type="email" th:field="*{email}" class="form-control form-control-sm" placeholder="jblair@test.com" required>
+                            <div th:if="${#fields.hasErrors('email')}" class="text-danger" th:errors="*{email}"></div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold text-dark small">Physical Residential Address Mapping <span class="text-danger">*</span></label>
+                            <textarea th:field="*{address}" rows="2" class="form-control form-control-sm" placeholder="Provide complete physical address..." required></textarea>
+                            <div th:if="${#fields.hasErrors('address')}" class="text-danger" th:errors="*{address}"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light border-0 py-2">
+                    <button type="button" class="btn btn-secondary btn-sm px-3 border-0" data-bs-dismiss="modal">Abort</button>
+                    <button type="submit" class="btn btn-sm btn-provision text-white font-weight-bold px-4">Provision Account Profile</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        function changeStatusInline(patientId, newStatus) {
+            const selectElement = document.getElementById('status-' + patientId);
+            const csrfToken = document.querySelector('meta[name="_csrf"]')?.content;
+            const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.content;
+            
+            const params = new URLSearchParams();
+            params.append('id', patientId);
+            params.append('status', newStatus);
+            
+            const headers = { 'Content-Type': 'application/x-www-form-urlencoded' };
+            if (csrfToken && csrfHeader) headers[csrfHeader] = csrfToken;
+ 
+            fetch('/patientsui/update-status', { method: 'POST', headers: headers, body: params })
+            .then(response => {
+                if (response.ok) {
+                    selectElement.className = newStatus === 'ACTIVE' ? "catchy-status-dropdown status-active-pill" : "catchy-status-dropdown status-inactive-pill";
+                } else { window.location.reload(); }
+            }).catch(() => window.location.reload());
+        }
+
+        function toggleInsuranceFields() {
+            var insuredSelect = document.getElementById('modalInsuredSelect');
+            var insuranceDiv = document.getElementById('modalInsuranceCarrierDiv');
+            if (insuredSelect && insuranceDiv) {
+                if (insuredSelect.value === 'Yes') {
+                    insuranceDiv.style.display = '';
+                } else {
+                    insuranceDiv.style.display = 'none';
+                    // Optionally clear selection if switching to No
+                    var insuranceSelect = document.getElementById('modalInsuranceCarrierSelect');
+                    if (insuranceSelect) insuranceSelect.value = '';
+                }
+            }
+        }
+
+        // Client-side DOB future date validation
+        var intakeForm = document.querySelector('#intakeAdmissionModal form');
+        if (intakeForm) {
+            intakeForm.addEventListener('submit', function(e) {
+                var dobInput = intakeForm.querySelector('input[name="dateOfBirth"]');
+                if (dobInput && dobInput.value) {
+                    var dob = new Date(dobInput.value);
+                    var today = new Date();
+                    today.setHours(0,0,0,0);
+                    if (dob > today) {
+                        e.preventDefault();
+                        alert('Date of birth cannot be a future date. Please select a valid date.');
+                        dobInput.focus();
+                        return false;
+                    }
+                }
+            });
+        }
+
+        // Auto-fill MRN field in modal when opened
+        var intakeAdmissionModal = document.getElementById('intakeAdmissionModal');
+        if (intakeAdmissionModal) {
+            intakeAdmissionModal.addEventListener('show.bs.modal', function () {
+                fetch('/patientsui/next-mrn')
+                    .then(response => response.text())
+                    .then(mrn => {
+                        var mrnInput = document.getElementById('modalMedicalRecordNumber');
+                        if (mrnInput) mrnInput.value = mrn;
+                    });
+            });
+        }
+
+        // Show/hide insurance fields on insured change
+        var insuredSelect = document.getElementById('modalInsuredSelect');
+        if (insuredSelect) {
+            insuredSelect.addEventListener('change', toggleInsuranceFields);
+            // Initial state on modal open
+            document.addEventListener('DOMContentLoaded', function() {
+                toggleInsuranceFields();
+            });
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
